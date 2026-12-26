@@ -31,7 +31,7 @@
   show('<h2 style="margin:0 0 8px">🛠 Code für eine Person erstellen</h2><label style="font-size:13px">Name der Person</label><input id="o_n" style="'+inp+'" placeholder="z.B. Daniela"><button id="o_mk" style="'+btn+'">Code erstellen</button><div id="o_res"></div>'+
    '<h3 style="margin:14px 0 4px;font-size:15px">Erfasste Personen ('+L.length+')</h3>'+(L.length?L.map((x,i)=>'<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="flex:1"><b>'+esc(x.name)+'</b> <small style="opacity:.6">'+esc(x.am.slice(0,10))+'</small></span><button data-m="'+i+'" style="'+btn2+';padding:6px 9px">Nachricht</button><button data-d="'+i+'" style="'+btn2+';padding:6px 9px">✕</button></div>').join(""):'<p style="opacity:.7;font-size:14px">Noch niemand.</p>')+
    '<div style="margin-top:10px"><button id="o_off" style="'+btn2+'">Schlüssel von diesem Gerät entfernen</button><button id="o_b" style="'+btn2+'">Zurück</button></div>');
-  const msg=x=>"Hallo "+x.name+"! Hier ist die Events-App (Anlässe, Wanderungen, Ferien): "+LINK+"\nDein Zugangscode (oben rechts auf «🔑 Zugang» tippen und einfügen):\n"+x.code;
+  const msg=x=>"Hallo "+x.name+"! Hier ist der Eventsplaner (Anlässe, Wanderungen, Ferien): "+LINK+"\nDein Zugangscode (oben rechts auf «🔑 Zugang» tippen und einfügen):\n"+x.code;
   const share=async t=>{try{if(navigator.share){await navigator.share({text:t});return}}catch(e){}try{await navigator.clipboard.writeText(t);alert("Nachricht kopiert.")}catch(e){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}};
   box.querySelector("#o_b").onclick=main;box.querySelector("#o_off").onclick=()=>{localStorage.removeItem(KO);owner()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>share(msg(L[+b.dataset.m])));

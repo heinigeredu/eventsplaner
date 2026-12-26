@@ -7,12 +7,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Events">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eventsplaner">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Events">
+<meta name="apple-mobile-web-app-title" content="Eventsplaner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Events Wangen</title>
+<title>Eventsplaner</title>
 <meta name="claude:search" content="Veranstaltungskalender für die Region zwischen Wangen an der Aare und Murten. Man filtert nach Datum, Zeitfenster, Tageszeit (Morgen, Nachmittag, Abend), Umkreis von 10 bis 100 km und Kategorie. Doppelte Einträge aus mehreren Portalen werden zusammengeführt. Frisches Design in Aare- und Seetönen, ähnlich einem Eventguide.">
 <style>
 :root{--ink:#10343a;--mut:#5b7479;--bg:#f3f8f7;--card:#fff;--line:#d6e4e2;--aare:#0e7c86;--aare2:#0a5b63;--lake:#2f80c7;--sun:#f2a93b;--r:14px}
@@ -162,7 +162,7 @@ button.primary{background:var(--aare);color:#fff;border:0;border-radius:10px;pad
 </head>
 <body>
 <header><div class="wrap">
-<h1>Events Wangen</h1>
+<h1>Eventsplaner</h1>
 <p>Anlässe im Umkreis von Wangen an der Aare bis Murten – ohne Doppelte, filterbar nach Zeit und Distanz (Standard: 100 km um Wangen an der Aare).</p>
 <div class="tools"><button class="chip" id="share" type="button">🔗 Link teilen</button><button class="chip" id="skin" type="button">🎨 Design</button><button class="chip" id="inst" type="button">📱 Als App speichern</button></div>
 </div></header>
@@ -380,11 +380,11 @@ window.editTitle=k=>{editing=k;render()};
 window.saveTitle=(k,v,orig)=>{const T=loadT();v=v.trim();if(!v||v===orig)delete T[k];else T[k]=v;saveT(T);editing=null;render()};
 window.cancelEdit=()=>{editing=null;render()};
 // App-Titel
-const H=document.querySelector("h1"),LH="events-wangen-murten-apptitle";
+const H=document.querySelector("h1"),LH="events-wangen-apptitle-v2";
 try{const s=localStorage.getItem(LH);if(s){H.textContent=s;document.title=s}}catch(e){}
 H.title="Klicken zum Umbenennen";H.style.cursor="text";
 H.onclick=()=>{if(H.querySelector("input"))return;const i=document.createElement("input");i.value=H.textContent;i.style.cssText="font:inherit;max-width:100%";H.textContent="";H.appendChild(i);i.focus();
- const done=()=>{const v=i.value.trim()||"Events Wangen";H.textContent=v;document.title=v;try{localStorage.setItem(LH,v)}catch(e){}};
+ const done=()=>{const v=i.value.trim()||"Eventsplaner";H.textContent=v;document.title=v;try{localStorage.setItem(LH,v)}catch(e){}};
  i.onblur=done;i.onkeydown=e=>{if(e.key==="Enter")i.blur()}};
 // UI aufbauen
 const PARTS=[["Morgen",300,720],["Nachmittag",720,1020],["Abend",1020,1440]];
@@ -406,13 +406,13 @@ function reset(){cityOn.clear();venueOn.clear();artistOn.clear();$("sold").check
 $("reset").onclick=reset;
 $("ftoggle").onclick=()=>$("panel").classList.toggle("fold");
 $("share").onclick=()=>{const u="https://heinigeredu.github.io/events-wangen/",msg="Events rund um Wangen an der Aare – schau mal rein: "+u;
- $("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button><div class="body"><h2>🔗 App-Link weitergeben</h2><p class="desc">Tippe in das Feld, markiere den Link und kopiere ihn (Handy: lange drücken → «Kopieren»). Dann in WhatsApp einfügen.</p><input id="shu" readonly value="'+u+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit"><div class="btns"><button class="mkb on w" id="shc">📋 Link kopieren</button><a href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">💬 In WhatsApp senden ↗</a><a href="mailto:?subject='+encodeURIComponent("Events Wangen")+'&body='+encodeURIComponent(msg)+'">✉️ Per E-Mail</a></div><p class="desc" id="shm" style="font-size:12.5px;margin-top:10px">Wichtig: Die Person kann die App nur öffnen, wenn du sie auf claude.ai bei «Teilen» freigegeben hast. Einzelne Anlässe kannst du immer senden: im Anlass «📤 An Freund senden».</p></div>';
+ $("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button><div class="body"><h2>🔗 App-Link weitergeben</h2><p class="desc">Tippe in das Feld, markiere den Link und kopiere ihn (Handy: lange drücken → «Kopieren»). Dann in WhatsApp einfügen.</p><input id="shu" readonly value="'+u+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit"><div class="btns"><button class="mkb on w" id="shc">📋 Link kopieren</button><a href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">💬 In WhatsApp senden ↗</a><a href="mailto:?subject='+encodeURIComponent("Eventsplaner")+'&body='+encodeURIComponent(msg)+'">✉️ Per E-Mail</a></div><p class="desc" id="shm" style="font-size:12.5px;margin-top:10px">Wichtig: Die Person kann die App nur öffnen, wenn du sie auf claude.ai bei «Teilen» freigegeben hast. Einzelne Anlässe kannst du immer senden: im Anlass «📤 An Freund senden».</p></div>';
  $("ov").classList.add("on");document.body.style.overflow="hidden";$("dx").onclick=closeDlg;const inp=$("shu");setTimeout(()=>{inp.focus();inp.select()},50);
  $("shc").onclick=async()=>{inp.focus();inp.select();let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(x){}}$("shc").textContent=ok?"✔ Kopiert":"Markiert – jetzt kopieren (Strg+C)"}};
 $("inst").onclick=()=>{$("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button><div class="ph">📱</div><div class="body"><h2>Als App auf dem Handy speichern</h2><div class="desc"><b>iPhone (Safari):</b> unten auf das Teilen-Symbol tippen → «Zum Home-Bildschirm».<br><br><b>Android (Chrome):</b> oben rechts ⋮ → «App installieren» bzw. «Zum Startbildschirm hinzufügen».<br><br><b>Link weitergeben:</b> mit «🔗 Link teilen». Die Merkliste und «Mein Plan» werden auf jedem Gerät separat gespeichert.</div><div class="btns"><button id="dc">Schliessen</button></div></div>';$("ov").classList.add("on");document.body.style.overflow="hidden";$("dx").onclick=$("dc").onclick=closeDlg};
 (function pwa(){try{if(document.querySelector('link[rel=manifest]')){if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});return}const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,"#0a5b63");g.addColorStop(1,"#2f80c7");x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle="#fff";x.fillRect(32,44,116,104);x.fillStyle="#f28c1e";x.fillRect(32,44,116,28);x.fillStyle="#0a5b63";for(let r=0;r<3;r++)for(let q=0;q<4;q++)x.fillRect(44+q*26,84+r*19,16,11);
  const url=c.toDataURL("image/png");for(const rel of["apple-touch-icon","icon"]){const l=document.createElement("link");l.rel=rel;l.href=url;document.head.appendChild(l)}
- const man={name:"Events Wangen",short_name:"Events",start_url:location.href.split("#")[0],display:"standalone",background_color:"#f3f8f7",theme_color:"#0e7c86",icons:[{src:url,sizes:"180x180",type:"image/png"}]};
+ const man={name:"Eventsplaner",short_name:"Eventsplaner",start_url:location.href.split("#")[0],display:"standalone",background_color:"#f3f8f7",theme_color:"#0e7c86",icons:[{src:url,sizes:"180x180",type:"image/png"}]};
  const ml=document.createElement("link");ml.rel="manifest";ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(ml)}catch(e){}})();
 const LM="events-wangen-murten-marks";let view="all";
 function loadM(){try{return JSON.parse(localStorage.getItem(LM)||"{}")}catch(e){return{}}}
@@ -434,7 +434,7 @@ function imgsOf(e){const I=window.IMGS;if(!I)return[];for(const x of e.src){cons
 window.imgFail=el=>{const d=document.createElement("div");d.className="ph"+el.dataset.cl;d.textContent=CE[el.dataset.cat]||"📍";el.replaceWith(d)};
 const CE={"Tanz":"💃","Party & Ausgang":"🎉","Musik":"🎵","Bühne & Comedy":"🎭","Festival & Kultur":"🎪","Sport":"⚽","Familie & Märkte":"👨‍👩‍👧"};
 function icsText(evs){const z=t=>String(t||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,m=>"\\"+m);
- const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Events Wangen//DE","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Events Wangen – Mein Plan","BEGIN:VTIMEZONE","TZID:Europe/Zurich","BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
+ const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Eventsplaner//DE","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Eventsplaner – Mein Plan","BEGIN:VTIMEZONE","TZID:Europe/Zurich","BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
  evs.forEach(e=>{const d1=e.d1.replace(/-/g,""),d2=e.d2.replace(/-/g,"");L.push("BEGIN:VEVENT","UID:"+String(e.key).replace(/[^A-Za-z0-9]/g,"").slice(0,60)+"@events-wangen","DTSTAMP:"+stamp);
   if(e.t1){const a=e.t1.replace(":","")+"00";let b=e.t2?e.t2.replace(":","")+"00":null;if(!b){const m=(+e.t1.slice(0,2)+2)%24;b=String(m).padStart(2,"0")+e.t1.slice(3)+"00"}
    L.push("DTSTART;TZID=Europe/Zurich:"+d1+"T"+a,"DTEND;TZID=Europe/Zurich:"+d1+"T"+b)}
