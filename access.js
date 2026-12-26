@@ -1,7 +1,7 @@
 /* Zugangscodes: Der Besitzer erstellt pro Person einen Code (mit Namen). Die Prüfung geschieht auf dem Gerät der Person
    (digitale Signatur, kein Server). Das ist eine Begrüssung/Erfassung, kein Schutz vor Fremden, die den Link kennen. */
 (function(){
- const PUB={"kty":"EC","crv":"P-256","x":"OIh1I89Auk-JSrmBWG2pyeEO_LN6LfLRSMv2AuFI4D4","y":"rquMVCML575pbQuLlmCQLxqStrBHCdaiW1Jr_DYeL54"}, REQUIRE=false, LINK="https://heinigeredu.github.io/events-wangen/";
+ const PUB={"kty":"EC","crv":"P-256","x":"OIh1I89Auk-JSrmBWG2pyeEO_LN6LfLRSMv2AuFI4D4","y":"rquMVCML575pbQuLlmCQLxqStrBHCdaiW1Jr_DYeL54"}, REQUIRE=false, LINK="https://heinigeredu.github.io/eventsplaner/";
  const KG="events-wangen-gast",KO="events-wangen-owner",KL="events-wangen-codes";
  const enc=new TextEncoder(),dec=new TextDecoder();
  const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
