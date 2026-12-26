@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Events">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Events Wangen</title>
+<meta name="claude:search" content="Veranstaltungskalender für die Region zwischen Wangen an der Aare und Murten. Man filtert nach Datum, Zeitfenster, Tageszeit (Morgen, Nachmittag, Abend), Umkreis von 10 bis 100 km und Kategorie. Doppelte Einträge aus mehreren Portalen werden zusammengeführt. Frisches Design in Aare- und Seetönen, ähnlich einem Eventguide.">
+<style>
+:root{--ink:#10343a;--mut:#5b7479;--bg:#f3f8f7;--card:#fff;--line:#d6e4e2;--aare:#0e7c86;--aare2:#0a5b63;--lake:#2f80c7;--sun:#f2a93b;--r:14px}
+html[data-skin=nacht]{--ink:#e7eef0;--mut:#9fb4b9;--bg:#0f1a1d;--card:#182a2e;--line:#2a4248;--aare:#27a3ae;--aare2:#0b3f46;--lake:#4a9be0;--sun:#f2b24a;color-scheme:dark}
+html[data-skin=abend]{--ink:#2b1b3d;--mut:#76628a;--bg:#f8f2fb;--card:#fff;--line:#e5d6ef;--aare:#8e3fb8;--aare2:#4b1f74;--lake:#e0568c;--sun:#f59e2b}
+html[data-skin=wald]{--ink:#1d3322;--mut:#5f7a65;--bg:#f2f7f1;--card:#fff;--line:#d3e3d1;--aare:#2e8b57;--aare2:#175c37;--lake:#7a9a2e;--sun:#e8a33a}
+input,select,textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
+header{transition:background .3s}
+.ev{transition:transform .15s,box-shadow .15s}.ev:hover{transform:translateY(-2px)}
+#mainnav{display:flex;gap:8px;max-width:1000px;margin:-44px auto 14px;padding:0 12px;position:relative;z-index:3;overflow-x:auto}
+#mainnav a{flex:1;min-width:max-content;text-align:center;text-decoration:none;background:var(--card);color:var(--aare2);font-weight:700;padding:13px 16px;border-radius:16px;box-shadow:0 4px 14px #0a5b6326;border:2px solid transparent}
+html[data-skin=nacht] #mainnav a{color:var(--ink)}
+#mainnav a.on{background:var(--aare);color:#fff;border-color:#fff6}
+#mainnav a span{font-size:18px}#mainnav .ed{font-style:normal;opacity:.8;margin-left:4px;font-size:12px}
+.pg{max-width:1000px;margin:0 auto;padding:0 12px 60px}
+.pg h2.pgh{margin:4px 0 10px;font-size:20px}
+.pg .card{background:var(--card);border-radius:var(--r);box-shadow:0 2px 10px #0a5b6318;padding:14px;margin-bottom:12px}
+.pg .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pg label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px;font-weight:600}
+.pg input,.pg select,.pg textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.pg .seg{display:flex;flex-wrap:wrap;gap:6px}
+.pg .big{font-size:22px;font-weight:800;color:var(--aare2)}
+html[data-skin=nacht] .pg .big{color:var(--ink)}
+.pg .prov{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;color:#fff;min-height:120px}
+.pg .prov b{font-size:16px}.pg .prov a{color:#fff;background:#0004;border-radius:10px;padding:6px 10px;text-decoration:none;font-weight:600;text-align:center;font-size:13px}
+.pg .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:#0003}
+.pg table{width:100%;border-collapse:collapse;font-size:14px}
+.pg td,.pg th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pg tr.best td{background:#2e9e6226}
+.hk{display:flex;gap:12px;background:var(--card);border-radius:var(--r);box-shadow:0 2px 10px #0a5b6318;padding:12px;margin-bottom:10px;cursor:pointer;border-left:5px solid var(--aare)}
+.mapb{position:relative;overflow:hidden;background:#dfe9e4;flex:none}.mapb.thumb{border-radius:10px}.mapb.hero2{border-radius:0}.mapb .mi{position:absolute;width:512px;height:512px}.mapb .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:22px;filter:drop-shadow(0 1px 2px #0008)}
+.hk h3{margin:0 0 4px;font-size:16px}
+.hk .st{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut)}
+.tg{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12px;color:#fff}
+.tg.T1{background:#e2c10b;color:#222}.tg.T2{background:#e8842c}.tg.T3{background:#d33}.tg.T4,.tg.T5,.tg.T6{background:#222}
+@media(max-width:600px){#mainnav{margin-top:-36px}#mainnav a{padding:11px 10px;font-size:14px}.mapb.thumb{width:84px!important;height:76px!important}}
+html[data-skin=nacht] .tab{color:var(--ink)}html[data-skin=nacht] .tab.on{color:#fff}html[data-skin=nacht] .link,html[data-skin=nacht] a{color:#7cc7ff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--aare2),var(--aare) 55%,var(--lake));color:#fff;padding:22px 16px 64px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;opacity:.9}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:0 6px 24px #0a5b6322;padding:16px;margin:0 auto 16px;max-width:1000px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.chip.on{background:var(--aare);border-color:var(--aare);color:#fff}
+.chips .lbl{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;margin-right:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:8px 0;color:var(--mut);flex-wrap:wrap;gap:8px}
+button.link{background:none;border:0;color:var(--aare2);cursor:pointer;font:inherit;text-decoration:underline}
+.day{margin:18px 0 6px;font-weight:700;color:var(--aare2);font-size:16px}
+.ev{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;border-left:5px solid var(--aare);box-shadow:0 1px 4px #0a5b6314}
+.ev.tanz{border-left-color:#f28c1e;background:var(--card)8ef}
+.tag.tanz{background:#f28c1e;color:#fff;font-weight:600}
+.chip.tanz{border-color:#f28c1e;color:#b85f00}
+.chip.tanz.on{background:#f28c1e;border-color:#f28c1e;color:#fff}
+.ev.party{border-left-color:#8a4fd1;background:#faf6ff}
+.tag.party{background:#8a4fd1;color:#fff;font-weight:600}
+.ev.sold{opacity:.6}
+.tag.soldtag{background:#d33;color:#fff;font-weight:600}
+.chip small{opacity:.7;margin-left:2px}
+.chip.wd.past{opacity:.45}
+.chip.wd.today{border-color:var(--aare);font-weight:700}
+.chip.alt{border-style:dashed}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}
+.chk input{width:auto}
+.calwrap{margin-top:12px}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .cw{font-size:11px;color:var(--mut);text-align:center;font-weight:600}
+.cd{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 0;cursor:pointer;font:inherit;color:var(--mut);display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.cd small{font-size:10px;color:var(--aare2);font-weight:700}
+.cd.has{color:var(--ink);background:#eaf5f4}
+.cd.sel{background:var(--aare);border-color:var(--aare);color:#fff}
+.cd.sel small{color:#fff}
+.pic{float:right;width:132px;height:92px;object-fit:cover;border-radius:10px;margin:0 0 8px 14px;background:#e3eef0}
+.ev:after{content:"";display:block;clear:both}
+.ev.clk{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.ev.clk:hover{box-shadow:0 6px 18px #0a5b6330;transform:translateY(-1px)}
+#ov{position:fixed;inset:0;background:#06222acc;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#ov.on{display:flex}
+.dlg{background:var(--card);border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;position:relative;box-shadow:0 20px 60px #0008}
+.dlg .hero{width:100%;max-height:340px;object-fit:cover;display:block;border-radius:20px 20px 0 0;background:#e3eef0}
+.dlg .hero.small{object-fit:contain;max-height:240px;padding:14px;box-sizing:border-box}
+.dlg .body{padding:20px 24px 24px}
+.dlg h2{margin:0 0 10px;font-size:24px;line-height:1.2;color:var(--aare2)}
+.dlg .x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--card)e;box-shadow:0 2px 8px #0004;font-size:22px;cursor:pointer;line-height:1;z-index:2}
+.dlg .gal{display:flex;gap:8px;overflow-x:auto;margin:10px 0 0}
+.dlg .gal img{height:110px;border-radius:8px;flex:none}
+.dlg .desc{margin:14px 0 4px;line-height:1.55;color:var(--ink);font-size:15.5px}
+.dlg .rows{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:14px 0}
+.dlg .rows b{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase}
+.dlg .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dlg .btns a,.dlg .btns button{background:var(--aare);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+.dlg .btns .sec{background:#e3f1f0;color:var(--aare2)}
+.tabs{display:flex;gap:8px;max-width:1000px;margin:0 auto 12px;padding:0 4px;overflow-x:auto}
+.tab{flex:1;white-space:nowrap;border:0;background:var(--card);border-radius:14px;padding:12px 16px;font:inherit;font-weight:600;color:var(--aare2);cursor:pointer;box-shadow:0 2px 8px #0a5b6318}
+.tab.on{background:var(--aare);color:#fff}
+.tab small{opacity:.85;font-weight:700}
+.icsbar{margin:8px 0;font-size:12.5px;color:var(--mute,#667)}
+.mkb{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;margin:6px 6px 0 0;color:var(--ink)}
+.mkb.on.w{background:var(--card)3c8;border-color:#f2b705}
+.mkb.on.p{background:#d9f3e4;border-color:#2e9e62}
+.ph{height:150px;display:flex;align-items:center;justify-content:center;font-size:56px;border-radius:20px 20px 0 0;background:linear-gradient(135deg,#0e7c86,#2f80c7)}
+.ph.tanz{background:linear-gradient(135deg,#f28c1e,#f2b705)}.ph.party{background:linear-gradient(135deg,#8a4fd1,#c05bd6)}
+.dlg .map{width:100%;height:230px;border:0;border-radius:12px;margin-top:14px;background:#e3eef0}
+.dlg .btns .on{outline:3px solid #0003}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+#ftoggle{display:none;width:100%;margin:0 0 10px}
+@media(max-width:600px){
+ body{font-size:15px}header{padding:16px 12px 56px}header h1{font-size:22px}
+ .panel{margin:0 8px 12px;padding:12px}
+ .grid{grid-template-columns:1fr 1fr}
+ .pic{width:96px;height:72px}
+ .ev{padding:12px}.ev h3{font-size:16px}
+ #ov{padding:0;align-items:flex-end}.dlg{border-radius:20px 20px 0 0;max-height:94vh}
+ .dlg .hero{border-radius:20px 20px 0 0;max-height:220px}.dlg .body{padding:16px}.dlg h2{font-size:21px}
+ .dlg .map{height:200px}.dlg .btns a,.dlg .btns button{flex:1;text-align:center;padding:12px 10px}
+ #ftoggle{display:block}.panel.fold .split{display:none}
+ .tab{padding:10px 12px;font-size:14px}
+ .wrap{padding:0 8px}
+}
+.ev h3{margin:0 0 4px;font-size:17px}
+.meta{color:var(--mut);font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;background:#e3f1f0;color:var(--aare2);margin-right:6px}
+.tag.km{background:#e6effa;color:#1d5d99}
+.tag.warn{background:#fdf0d9;color:#8a5a06}
+.src{font-size:12.5px;margin-top:6px;color:var(--mut)}
+.src a{color:var(--lake);margin-right:8px}
+details{background:var(--card);border-radius:var(--r);padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.note{font-size:13px;color:var(--mut);margin:20px 0 40px}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+button.primary{background:var(--aare);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Events Wangen</h1>
+<p>Anlässe im Umkreis von Wangen an der Aare bis Murten – ohne Doppelte, filterbar nach Zeit und Distanz (Standard: 100 km um Wangen an der Aare).</p>
+<div class="tools"><button class="chip" id="share" type="button">🔗 Link teilen</button><button class="chip" id="skin" type="button">🎨 Design</button><button class="chip" id="inst" type="button">📱 Als App speichern</button></div>
+</div></header>
+<nav id="mainnav" aria-label="Bereiche"></nav>
+<div id="pg-anlaesse">
+<div class="panel" id="panel">
+<button class="tab" id="ftoggle" type="button">⚙️ Filter ein-/ausblenden</button>
+<div class="split"><div class="left">
+<div class="chips" id="parts" style="margin-top:0;margin-bottom:12px"><span class="lbl">Tageszeit</span></div>
+<div class="chips" id="quick" style="margin-top:0;margin-bottom:12px"></div>
+<div class="grid">
+<div><label for="from">Datum von</label><input type="date" id="from"></div>
+<div><label for="to">Datum bis</label><input type="date" id="to"></div>
+<div><label for="t1">Zeitfenster ab</label><input type="time" id="t1"></div>
+<div><label for="t2">Zeitfenster bis</label><input type="time" id="t2"></div>
+<div><label for="origin">Von Ort</label><select id="origin"></select></div>
+<div><label for="km">Umkreis</label><select id="km"></select></div>
+<div><label for="q">Suche</label><input type="search" id="q" placeholder="Titel, Ort …"></div>
+<div><label for="sort">Sortierung</label><select id="sort"><option value="km">Nächste zuerst (Distanz)</option><option value="date">Datum &amp; Uhrzeit</option></select></div>
+</div>
+<details id="citydet" style="padding:8px 0 0;margin:8px 0 0;box-shadow:none"><summary>🏙️ Ortschaften (ein-/ausklappen)</summary><div class="chips" id="cities"></div></details>
+<details id="venuedet" style="padding:8px 0 0;margin:8px 0 0;box-shadow:none"><summary>🎭 Veranstaltungsorte / Lokale (ein-/ausklappen)</summary><div class="chips" id="venues"></div></details>
+<details id="artdet" style="padding:8px 0 0;margin:8px 0 0;box-shadow:none"><summary>🎤 Künstler / Bands wählen (ein-/ausklappen)</summary>
+<div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><input id="artq" type="search" placeholder="Künstler suchen oder neu hinzufügen …" autocomplete="off" style="flex:1;min-width:180px"><button type="button" class="chip alt" id="artadd" style="display:none"></button></div>
+<div class="chips" id="genres" style="margin-bottom:6px"></div>
+<div class="chips" id="artists"></div><div class="hin" style="font-size:12px;margin-top:4px">Gefunden wird über den Titel des Anlasses. Eigene Künstler bleiben auf diesem Gerät gespeichert; ein ✕ entfernt sie wieder.</div></details>
+<label class="chk"><input type="checkbox" id="sold" checked> Ausverkaufte Anlässe ausblenden</label>
+</div><div class="right">
+<details style="padding:8px 0 0;margin:0;box-shadow:none" id="caldet" open><summary>📅 Kalender (Tag antippen)</summary><div class="calwrap" id="cal"></div></details>
+<div class="chips" id="cats" style="margin-top:8px"><span class="lbl">Kategorie</span></div>
+</div></div>
+<div style="margin-top:14px"><button class="primary" id="go" style="width:100%;font-size:16px;font-weight:600">🔍 Suchen</button></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+<div class="bar"><span id="count"></span><button class="link" id="reset">Filter zurücksetzen</button></div>
+<div id="list"></div>
+
+<details><summary>Eigenen Anlass hinzufügen (wird im Browser gespeichert)</summary>
+<div class="add">
+<input id="a-title" placeholder="Titel">
+<select id="a-place"></select>
+<input id="a-d1" type="date"><input id="a-d2" type="date" title="bis (optional)">
+<input id="a-t1" type="time"><input id="a-t2" type="time">
+<select id="a-cat"></select>
+<input id="a-url" placeholder="Link (optional)">
+<button class="primary" id="a-go">Hinzufügen</button>
+</div>
+<p class="note" id="a-msg" style="margin:8px 0 0"></p>
+</details>
+
+<details><summary>Quellen &amp; Portale (hier weitere Anlässe prüfen)</summary>
+<ul id="sources"></ul>
+</details>
+
+<p class="note">Stand der Recherche: 26.12.2026. Einträge stammen aus Tourismus- und Ticketportalen; Zeiten und Preise können sich ändern – bitte beim Veranstalter prüfen. «Zeit offen» heisst: Uhrzeit war in der Quelle nicht angegeben, der Anlass wird bei Zeitfiltern trotzdem angezeigt. Datenbasis: Eventfrog bis 30.06.2027, Ticketcorner und SOgenda bis 31.03.2027, Kofmehl bis Ende 2027, salsa.ch bis Mitte Februar 2027 sowie einzelne von Hand recherchierte Anlässe. Webseiten lassen sich aus der App nicht live abfragen; fehlende Anlässe können oben selbst ergänzt werden.</p>
+</div>
+
+</div>
+<div id="pg-wandern" hidden></div>
+<div id="pg-ferien" hidden></div>
+<div id="ov"><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+<script src="salsa-data.js"></script>
+<script src="ef-data.js"></script>
+<script src="other-data.js"></script>
+<script src="tc-data.js"></script>
+<script src="ef2-data.js"></script>
+<script src="desc-data.js"></script>
+<script src="salsa-detail.js"></script>
+<script src="kof-img.js"></script>
+<script src="hikes-data.js"></script>
+<script src="wangen-data.js"></script>
+<script src="lokal-data.js"></script>
+<script src="seven-data.js"></script>
+<script>
+const PLACES={
+"Wangen an der Aare":[47.2317,7.6522],"Murten":[46.9268,7.1128],"Bern":[46.948,7.447],"Biel/Bienne":[47.1368,7.2468],
+"Solothurn":[47.2088,7.5323],"Fribourg":[46.8065,7.1597],"Burgdorf":[47.0562,7.6277],"Langenthal":[47.2158,7.7878],
+"Düdingen":[46.8497,7.1878],"Treyvaux":[46.7506,7.0958],"Ittigen":[46.9772,7.4772],"Olten":[47.3504,7.9032],"Thun":[46.758,7.628],"Neuchâtel":[46.9896,6.9293],"Aarau":[47.3925,8.0442],
+"Luzern":[47.05,8.31],"Basel":[47.56,7.59],"Winterthur":[47.5,8.72],"Zürich":[47.37,8.54],"Zofingen":[47.2877,7.9461],"Interlaken":[46.6863,7.8632],
+"La Chaux-de-Fonds":[47.1,6.83],"Wohlen AG":[47.35,8.28],"Baden":[47.4733,8.3066],"Schwyz":[47.02,8.65],"Cham":[47.18,8.46],
+"Avenches":[46.88,7.04],"Münsingen":[46.876,7.56],"Bettlach":[47.2,7.42],"Ins":[47.0,7.1],"Laupen":[46.9,7.24],"Burgdorf":[47.0562,7.6277],"Aarburg":[47.32,7.9],"Worb":[46.93,7.56],"Grenchen":[47.19,7.4],"Bern-Liebefeld":[46.927,7.415]};
+if(window.SGC)for(const k in window.SGC)if(!PLACES[k])PLACES[k]=window.SGC[k];
+if(window.EFC)for(const k in window.EFC)if(!PLACES[k])PLACES[k]=window.EFC[k];
+if(window.TCC)for(const k in window.TCC){const m={"Biel":"Biel/Bienne","Freiburg":"Fribourg","Neuenburg":"Neuchâtel"}[k]||k;if(!PLACES[m])PLACES[m]=window.TCC[k]}
+PLACES["Winistorf"]=PLACES["Winistorf"]||[47.145,7.525];PLACES["Lyss"]=PLACES["Lyss"]||[47.0735,7.3067];
+const CATS=["Tanz","Party & Ausgang","Musik","Bühne & Comedy","Festival & Kultur","Sport","Familie & Märkte"];
+const SRC={
+fr:["fribourg.ch","https://fribourg.ch/de/regionmurtensee/veranstaltungen/"],
+ms:["MySwitzerland","https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/"],
+gu:["Guidle","https://www.guidle.com/de/"],
+ef:["Eventfrog","https://eventfrog.ch/"],
+fz:["freizeit.ch","https://www.freizeit.ch/kalender/"],
+lc:["localcities.ch","https://www.localcities.ch/de/veranstaltungen/wangen-an-der-aare/2061/4808151"],
+j3:["j3l.ch (Jura–Seeland)","https://www.j3l.ch/en/"],
+rg:["regioactive","https://www.regioactive.de/"],
+bfh:["HKB/BFH","https://www.bfh.ch/"],
+sk:["Songkick","https://www.songkick.com/metro-areas/54540-switzerland-langenthal"],
+sa:["salsa.ch (Tanz-Agenda)","https://www.salsa.ch/events"],
+sv:["Jan Seven Dettwyler","https://www.jansevendettwyler.de/konzertdaten-seven"],
+ku:["KUFA Lyss","https://kufa.ch/"],
+es:["Estrich Winistorf","https://www.estri.ch/"],
+kt:["Kellertheater Wangen","https://www.kellertheater-wangen.ch/programm.html"],
+so:["SOHO Club Wangen","https://www.soho-kosmos.ch/club/programm/"],
+ko:["Kulturfabrik Kofmehl","https://kofmehl.net/"],
+sg:["SOgenda","https://www.sogenda.ch/de/veranstaltungen"],
+tc:["Ticketcorner","https://www.ticketcorner.ch/"],
+rn:["running.life","https://running.life/de/termine/stadtlilauf-wangen-an-der-aare"]};
+// [titel, ort, von, bis, zeitVon, zeitBis, kategorie, quellen[[key,url]], hinweis]
+const RAW=[
+["Murten Licht-Festival","Murten","2027-01-20","2027-01-31","18:00","22:00","Festival & Kultur",[["fr","https://fribourg.ch/de/regionmurtensee/veranstaltungen/murten-licht-festival/"],["ms","https://www.myswitzerland.com/en/experiences/events/murten-light-festival"],["fz","https://www.freizeit.ch/kalender/murten-licht-festival/"]],"Tagespass CHF 8 (Vorverkauf) / 12 (Abendkasse)"],
+["Murten Light Festival","Murten","2027-01-20","2027-01-31","18:00","22:00","Festival & Kultur",[["j3","https://www.j3l.ch/en/Z39058"]],""],
+["1000 Lights Run","Murten","2027-01-21","2027-01-21","18:30","22:00","Sport",[["fr","https://fribourg.ch/de/regionmurtensee/outdoor-aktivitaeten/1000-lights-run/"]],"Erwachsene CHF 39, Kinder CHF 10"],
+["Murten on Ice – Dreikönigstag","Murten","2027-01-06","2027-01-06","16:00","18:00","Familie & Märkte",[["fr","https://fribourg.ch/de/regionmurtensee/veranstaltungen/murten-on-ice-3-koenigstag/"]],"Eislaufen, Dreikönigskuchen und Tee"],
+["Serenade: Saitenzauber (Harfenkonzert)","Murten","2027-01-09","2027-01-09","17:00","18:30","Musik",[["fr","https://fribourg.ch/de/regionmurtensee/veranstaltungen/serenade-musik-wort-saitenzauber/"]],"Französische Kirche"],
+["Neujahrskonzert 2027","Düdingen","2027-01-08","2027-01-10",null,null,"Musik",[["fr","https://fribourg.ch/fr/schwarzsee/evenements/"]],"Mehrere Aufführungen"],
+["Solothurner Filmtage (62.)","Solothurn","2027-01-20","2027-01-27","12:00","24:00","Festival & Kultur",[["ms","https://www.myswitzerland.com/en/experiences/events/62nd-solothurn-film-festival/"],["gu","https://www.guidle.com/de/veranstaltungen/top-veranstaltungen/62-solothurner-filmtage-solothurn_AVNJcHV"]],""],
+["62. Solothurner Filmtage","Solothurn","2027-01-20","2027-01-27","12:00","24:00","Festival & Kultur",[["lc","https://www.localcities.ch/de/veranstaltungen/solothurn/3625"]],""],
+["Manuel Stahlberger – «Es geht …»","Solothurn","2027-01-28","2027-01-28","20:00","22:00","Bühne & Comedy",[["gu","https://www.guidle.com/de/veranstaltungen/kleinkunst/solothurn/manuel-stahlberger-es-geht_AmCZAwN"]],"Türöffnung 19:00, CHF 35"],
+["Sens Unik (Hip-Hop)","Solothurn","2027-01-16","2027-01-16","18:30","23:00","Musik",[["ms","https://www.myswitzerland.com/en/experiences/events/sens-unik-1/"]],"Laut Quelle ausverkauft",true],
+["Trio Toth – Klaviertrios (Zusatzkonzert)","Bern","2027-01-10","2027-01-10",null,null,"Musik",[["gu","https://www.guidle.com/de/veranstaltungen/klassisch/bern/trio-toth-klaviertrios-von-haydn-schubert-britten-dvorak_AVHGvPK"]],"La Prairie, Anmeldung erwünscht"],
+["Wiener Johann Strauß Konzert-Gala","Bern","2027-01-07","2027-01-07","19:30","22:00","Musik",[["rg","https://www.regioactive.de/konzert/wiener-johann-strauss-konzert-gala-bern-casino-2027-01-07-Mb1Lh6mDBJ"]],"Casino Bern"],
+["Robert Neumann – Klavierabend","Bern","2027-01-09","2027-01-09","19:30","21:30","Musik",[["ef","https://eventfrog.ch/"]],"Eventcasino Bern"],
+["Wolfgang Amadeus Mozart – Abend","Bern","2027-01-09","2027-01-09",null,null,"Musik",[["ef","https://eventfrog.ch/en/p/classical-music-operas/classical-music/wolfgang-amadeus-mozart-7456976480356025361.html"]],"Casino Bern"],
+["Chorkonzert mit Kammerorchester Bern","Ittigen","2027-01-23","2027-01-24",null,null,"Musik",[["lc","https://www.localcities.ch/de/veranstaltungen/ittigen/857/4909735"]],"Rudolf Steiner Schule; Wiederholung 29.1. Französische Kirche Bern"],
+["Playtime – HKB-Festival für neue Musik","Biel/Bienne","2027-01-11","2027-01-13","19:30","22:00","Musik",[["bfh","https://www.bfh.ch/dam/jcr:b7108f9d-52a9-4138-b31d-11714c78a792/broschuere-playtime-2027.pdf"]],"Konzerte 11. und 13.1. im Volkshaus"],
+["Playtime – Mittagskonzerte","Bern","2027-01-18","2027-01-26","12:30","13:15","Musik",[["bfh","https://www.bfh.ch/dam/jcr:b7108f9d-52a9-4138-b31d-11714c78a792/broschuere-playtime-2027.pdf"]],"Erlacherhof"],
+["Mummenschanz – Adieu","Biel/Bienne","2027-01-29","2027-01-30","20:00","22:00","Bühne & Comedy",[["ms","https://www.myswitzerland.com/en-in/experiences/events/mummenschanz-adieu-6/"]],"Fabrika Azteka; Sa. zusätzlich Matinee"],
+["Winter Circus «Fantastikum»","Biel/Bienne","2026-12-19","2027-01-03",null,null,"Familie & Märkte",[["ms","https://www.myswitzerland.com/en-ie/experiences/events/bielbienne-winter-circus-fantastikum/"]],""],
+["Jan Galega Brönnimann & Michael Zisman (Jazz, Tango)","Burgdorf","2027-01-29","2027-01-29","20:30","22:30","Musik",[["gu","https://www.guidle.com/de/veranstaltungen/musik/burgdorf/jan-galega-broennimann-michael-zisman-jazz-tango_AyCas5R"]],"Schmidechäuer"],
+["Dirty Sound Magnet","Langenthal","2027-01-22","2027-01-22","20:00","23:00","Musik",[["rg","https://www.mvp.de/baden-wuerttemberg/veranstaltungen/dirty-sound-magnet-oldcapitol-langenthal/"],["sk","https://www.songkick.com/metro-areas/54540-switzerland-langenthal"]],"OldCapitol"],
+["Voxset – 20 Jahre (360°-Vokalshow)","Fribourg","2027-01-22","2027-01-31",null,null,"Musik",[["fr","https://fribourg.ch/fr/fribourg/evenements/voxset-a-20-ans/"]],"Kubus, mehrere Daten"],
+["Les grands airs des comédies musicales","Treyvaux","2027-01-09","2027-01-09",null,null,"Musik",[["fr","https://fribourg.ch/fr/fribourg/evenements/les-grands-airs-des-comedies-musicales/"]],"Grande salle, weitere Daten im Januar"],
+["Brel – der dienende Rebell","Fribourg","2027-01-15","2027-01-15",null,null,"Bühne & Comedy",[["fr","https://fribourg.ch/fr/fribourg/evenements/brel-8211-der-dienende-rebell/"]],"Equilibre-Nuithonie, auf Deutsch"],
+["Mahler Sinfonie Nr. 3","Fribourg","2027-01-28","2027-01-28",null,null,"Musik",[["fr","https://fribourg.ch/fr/fribourg/evenements/"]],"Orchestre de chambre fribourgeois"],
+["Estelle Revaz – Bach to Groove","Fribourg","2027-01-30","2027-01-30","19:00","22:00","Musik",[["fr","https://fribourg.ch/fr/fribourg/evenements/estelle-revaz-bach-to-groove/"]],"Abend, genaue Zeit prüfen"],
+["Sheherazaad","Fribourg","2027-01-30","2027-01-30","20:00","23:00","Musik",[["fr","https://fribourg.ch/en/fribourg/events/sheherazaad/"]],"Fri-Son, Zeit ca."],
+["Marc Charrière – La Schwyzoise","Fribourg","2027-01-31","2027-01-31","17:00","19:00","Musik",[["fr","https://fribourg.ch/fr/fribourg/evenements/marc-charriere-la-schwyzoise/"]],""],
+["Ensemble Leonardo – The Vanity of Vanities","Fribourg","2027-01-31","2027-01-31",null,null,"Musik",[["fr","https://fribourg.ch/fr/fribourg/evenements/ensemble-leonardo-the-vanity-of-vanities-direction-nicolas-fink/"],["ms","https://www.myswitzerland.com/en-ch/experiences/events/ensemble-leonardo-the-vanity-of-vanities-direction-nicolas-fink/"]],"Eglise des Cordeliers"],
+["Solothurner Fasnacht","Solothurn","2027-02-04","2027-02-09",null,null,"Festival & Kultur",[["ms","https://www.myswitzerland.com/en/experiences/events/solothurn-carnival/"]],"Haupttage 6.–9. Februar"],
+["Berner Fasnacht","Bern","2027-02-11","2027-02-13",null,null,"Festival & Kultur",[["ms","https://www.myswitzerland.com/en/experiences/events/bernese-carnival/"]],"Start Do. mit Bärenbefreiung (ca. 20:00)"],
+["Murten on Ice – Samstagsprogramm","Murten","2027-02-06","2027-02-06","18:00","23:30","Familie & Märkte",[["fr","https://fribourg.ch/de/regionmurtensee/veranstaltungen/murten-on-ice-denis-bergstein/"]],"Bernstrasse 1, mehr auf murtenonice.ch"],
+["Murten on Ice – Valentinstag-Party mit Live-Konzert","Murten","2027-02-19","2027-02-19","17:00","22:30","Musik",[["fr","https://fribourg.ch/de/regionmurtensee/veranstaltungen/murten-on-ice-abschlussdisco/"]],""],
+["Raul Midón","Fribourg","2027-02-26","2027-02-26","20:30","22:00","Musik",[["fr","https://fribourg.ch/de/freiburg/veranstaltungen/raul-midon/"]],"La Spirale"],
+["Festival d'Improvisation de Neuchâtel","Neuchâtel","2027-05-06","2027-05-09",null,null,"Bühne & Comedy",[["ms","https://www.myswitzerland.com/en-us/experiences/events/events-search/concertormusical/neuchatel-1/"]],"Programm noch offen"],
+["Städtlilauf Wangen an der Aare","Wangen an der Aare","2027-06-11","2027-06-11",null,null,"Sport",[["rn","https://running.life/de/termine/stadtlilauf-wangen-an-der-aare"]],"10 km und 5 km"]
+];
+const $=id=>document.getElementById(id);
+const LS="events-wangen-murten-own";
+function load(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}}
+function save(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}}
+const km=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+ const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const norm=s=>s.toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/\(.*?\)/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(\d+|th|the|der|die|das|festival|licht|light)\b/g,"").replace(/\s+/g," ").trim();
+const toMin=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):null;
+function mk(r){return{title:r[0],place:r[1],d1:r[2],d2:r[3]||r[2],t1:r[4],t2:r[5],cat:r[6],src:r[7].map(s=>({k:s[0],u:s[1]})),note:r[8]||"",sold:!!r[9],img:r[10]||"",addr:r[11]||"",desc:r[12]||"",price:r[13]||""}}
+// Eventfrog: Zeilen aus ef-data.js einlesen
+const CITYMAP={"Morat":"Murten","Freiburg":"Fribourg","Biel":"Biel/Bienne"};
+const b36=s=>{let v=0n;for(const ch of s)v=v*36n+BigInt(parseInt(ch,36));return v.toString()};
+function guessCat(t){
+ if(/salsa|bachata|kizomba|tango|milonga|swing|mambo|zouk|line dance|tanznachmittag|tanzperformance|ecstatic|jitterbug|c[eé]il[ií]|tanz ins/i.test(t))return"Tanz";
+ if(/kinder|familie|ursli|märli|pumpelpitz|winterkino|rollschuh|zauber|chinds|cartoon|nornen/i.test(t))return"Familie & Märkte";
+ if(/party|silvester|sylvester|new year|nye|disco|rave|club|karaoke|bash|tanznacht|night|house|trance|\bdj\b|techno|reunion|kater|open mic|dancefloor|soirée|toxic|80s|80’s|80's|90s|90ies|2000|2010|y2k|hits only|ü30|ü50|jukebox|mamacita|red friday|bichota|reggaeton|latin|fiesta/i.test(t)&&!/konzert|concert|orchester|quartett/i.test(t))return"Party & Ausgang";
+ if(/comedy|kabarett|theater|stand-?up|lesung|slam|krimi|varieté|improvision|improlab|premiere|gagster|hamlet|gespenster|jedermann|show|zwickmühle|cabaret|vortrag/i.test(t))return"Bühne & Comedy";
+ if(/film|kino|festival|museum|ausstellung|sneak|reportage|jazz festival|märit|fasnacht|krippe/i.test(t))return"Festival & Kultur";
+ return"Musik"}
+function kofRows(){if(!window.KOF)return[];return window.KOF.split("\n").filter(Boolean).map(l=>{const p=l.split("|");const c=guessCat(p[2]);
+ return [p[2],"Solothurn",p[0],p[0],null,null,c==="Tanz"?"Musik":/darts/i.test(p[2])?"Sport":c,[["ko","https://kofmehl.net/programm/"+p[3]+"/"]],"Kulturfabrik Kofmehl",p[1]==="S",(window.KIMG&&window.KIMG[p[3]])?"https://kofmehl.net/"+window.KIMG[p[3]]:"","Kulturfabrik Kofmehl, Bahnhofstrasse 31, 4500 Solothurn"]})}
+function sgRows(){if(!window.SG)return[];let city=null;const rows=[];const CM={M:"Musik",P:"Party & Ausgang",B:"Bühne & Comedy",S:"Sport",F:"Familie & Märkte",K:"Festival & Kultur"};
+ for(const line of window.SG.split("\n")){if(!line)continue;if(line[0]==="#"){city=line.slice(1);continue}
+  const p=line.split("|"),ds=p[0],d="20"+ds.slice(0,2)+"-"+ds.slice(2,4)+"-"+ds.slice(4,6),tm=ds.length>=10?ds.slice(6,8)+":"+ds.slice(8,10):null;
+  const title=p[2],sold=/ausverkauft/i.test(title);
+  let c=CM[p[1]]||"Festival & Kultur";if(/milonga|tango|tanzparty|tanzorchester/i.test(title))c="Tanz";
+  rows.push([title.replace(/\s*\(Ausverkauft!?\)/i,""),city,d,d,tm,null,c,[["sg","https://www.sogenda.ch/de/veranstaltungen/x_A"+p[3]]],"",sold,(window.SGI&&window.SGI[p[3]])?"https://d37dhr5745n0y2.cloudfront.net/"+window.SGI[p[3]]:""])}
+ return rows}
+function tcRows(){if(!window.TC)return[];let city=null;const rows=[];const CM={M:"Musik",P:"Party & Ausgang",B:"Bühne & Comedy",S:"Sport",F:"Familie & Märkte",K:"Festival & Kultur"};const MAP={"Biel":"Biel/Bienne","Freiburg":"Fribourg","Neuenburg":"Neuchâtel","Bern-Liebefeld":"Bern"};
+ for(const line of window.TC.split("\n")){if(!line)continue;if(line[0]==="#"){city=line.slice(1);city=MAP[city]||city;continue}
+  const p=line.split("|"),ds=p[0],d="20"+ds.slice(0,2)+"-"+ds.slice(2,4)+"-"+ds.slice(4,6),tm=ds.slice(6,8)+":"+ds.slice(8,10);const k=p[1];
+  let c=CM[k[0]]||"Musik";if(/salsa|tango|bachata|tanzabend|swing|ball\b/i.test(p[2]))c="Tanz";
+  rows.push([p[2],city,d,d,tm==="00:00"?null:tm,null,c,[["tc","https://www.ticketcorner.ch/event/"+p[3]+"/?affiliate=TCH"]],"",k.includes("S"),p[4]?"https://www.ticketcorner.ch/obj/media/CH-eventim/teaser/222x222/"+p[4]:""])}
+ return rows}
+function ef2Rows(){if(!window.EF2)return[];let city=null;const rows=[];const CM={M:"Musik",P:"Party & Ausgang",B:"Bühne & Comedy",S:"Sport",F:"Familie & Märkte",K:"Festival & Kultur",T:"Tanz"};
+ for(const line of window.EF2.split("\n")){if(!line)continue;if(line[0]==="#"){city=line.slice(1);continue}
+  const p=line.split("|"),ds=p[0],d="20"+ds.slice(0,2)+"-"+ds.slice(2,4)+"-"+ds.slice(4,6),tm=ds.length>=10?ds.slice(6,8)+":"+ds.slice(8,10):null,k=p[1];
+  rows.push([p[2],city,d,d,tm,null,CM[k[0]]||"Musik",[["ef","https://eventfrog.ch/de/p/x/x-"+p[3]+".html"]],"",k.includes("S"),p[4]?"https://res.eventfrog.net/"+p[4]:""])}
+ return rows}
+function wngRows(){return (window.WNG||[]).concat(window.LOK||[]).concat(window.SEVEN||[])}
+function efRows(){const E=window.EF;if(!E)return[];const sold=new Set(E.sold.split(","));let city=null;const rows=[];
+ for(const line of E.text.split("\n")){if(!line)continue;if(line[0]==="#"){city=line.slice(1);city=CITYMAP[city]||city;continue}
+  const p=line.split("|"),id=p[p.length-1],title=p.slice(1,-1).join("|"),ds=p[0];
+  const d="20"+ds.slice(0,2)+"-"+ds.slice(2,4)+"-"+ds.slice(4,6),tm=ds.length>=10?ds.slice(6,8)+":"+ds.slice(8,10):null;
+  rows.push([title,city,d,d,tm,null,guessCat(title),[["ef","https://eventfrog.ch/de/p/x/x-"+b36(id)+".html"]],"",sold.has(id)])}
+ return rows}
+// Duplikate: gleicher Ort + gleiche Daten + ähnlicher Titel (oder gleicher Normtitel) -> zusammenführen
+function dedupe(list){
+ const out=[];
+ for(const e of list){
+  const n=norm(e.title);
+  const hit=out.find(o=>o.place===e.place&&o.d1===e.d1&&o.d2===e.d2&&(()=>{const m=norm(o.title);if(o.t1&&e.t1&&o.t1!==e.t1)return false;return m===n||(n.length>6&&m.length>6&&(m.includes(n)||n.includes(m)))})());
+  if(hit){e.src.forEach(s=>{if(!hit.src.some(x=>x.u===s.u))hit.src.push(s)});if(!hit.t1&&e.t1){hit.t1=e.t1;hit.t2=e.t2}if(!hit.note&&e.note)hit.note=e.note;if(e.sold)hit.sold=true;if(!hit.img&&e.img)hit.img=e.img;if(!hit.addr&&e.addr)hit.addr=e.addr;if(!hit.desc&&e.desc)hit.desc=e.desc;if(!hit.price&&e.price)hit.price=e.price;hit.dups=(hit.dups||0)+1}
+  else out.push(Object.assign({},e));
+ }
+ return out;
+}
+const LT="events-wangen-murten-titles";
+function loadT(){try{return JSON.parse(localStorage.getItem(LT)||"{}")}catch(e){return{}}}
+function saveT(t){try{localStorage.setItem(LT,JSON.stringify(t))}catch(e){}}
+let editing=null;
+function salsaRows(){const S=window.SALSA;if(!S)return[];const SD=window.SALD||{};return S.L.map(s=>{const d="20"+s.slice(0,2)+"-"+s.slice(2,4)+"-"+s.slice(4,6),tm=s.slice(6,10),i=+s.slice(10),t=S.T[i],x=SD[s]||{};
+ const link=x.u?"https://www.salsa.ch"+x.u:"https://www.salsa.ch/events?filter%5Bstart_date%5D="+s.slice(4,6)+"."+s.slice(2,4)+".20"+s.slice(0,2);
+ return [t[0],t[1],d,d,tm==="----"?null:tm.slice(0,2)+":"+tm.slice(2),null,"Tanz",[["sa",link]],"",false,x.i?"https://www.salsa.ch/"+x.i:"",x.a||"",x.d||"",x.p||""]})}
+function all(){const T=loadT();return dedupe(RAW.concat(salsaRows(),efRows(),kofRows(),sgRows(),tcRows(),ef2Rows(),wngRows()).map(mk).concat(load().map(mk))).map(e=>{e.key=e.place+"|"+e.d1+"|"+e.d2+"|"+norm(e.title);e.orig=e.title;if(T[e.key])e.title=T[e.key];return e})}
+window.editTitle=k=>{editing=k;render()};
+window.saveTitle=(k,v,orig)=>{const T=loadT();v=v.trim();if(!v||v===orig)delete T[k];else T[k]=v;saveT(T);editing=null;render()};
+window.cancelEdit=()=>{editing=null;render()};
+// App-Titel
+const H=document.querySelector("h1"),LH="events-wangen-murten-apptitle";
+try{const s=localStorage.getItem(LH);if(s){H.textContent=s;document.title=s}}catch(e){}
+H.title="Klicken zum Umbenennen";H.style.cursor="text";
+H.onclick=()=>{if(H.querySelector("input"))return;const i=document.createElement("input");i.value=H.textContent;i.style.cssText="font:inherit;max-width:100%";H.textContent="";H.appendChild(i);i.focus();
+ const done=()=>{const v=i.value.trim()||"Events Wangen";H.textContent=v;document.title=v;try{localStorage.setItem(LH,v)}catch(e){}};
+ i.onblur=done;i.onkeydown=e=>{if(e.key==="Enter")i.blur()}};
+// UI aufbauen
+const PARTS=[["Morgen",300,720],["Nachmittag",720,1020],["Abend",1020,1440]];
+const partOn=new Set(),catOn=new Set();
+function chip(box,label,set,cb){const b=document.createElement("button");b.className="chip";b.textContent=label;b.onclick=()=>{set.has(label)?set.delete(label):set.add(label);b.classList.toggle("on");cb()};box.appendChild(b);return b}
+const noop=()=>{};
+function apply2(){apply()}
+PARTS.forEach(p=>chip($("parts"),p[0],partOn,noop));
+CATS.forEach(c=>{const b=chip($("cats"),c,catOn,noop);if(c==="Tanz")b.classList.add("tanz")});
+{const ab=document.createElement("button");ab.className="chip alt";ab.textContent="✔ Alle auswählen";
+ ab.onclick=()=>{const bs=[...$("cats").querySelectorAll(".chip:not(.alt)")];const full=catOn.size===CATS.length;catOn.clear();bs.forEach(b=>{b.classList.toggle("on",!full);if(!full)catOn.add(b.textContent)});ab.textContent=full?"✔ Alle auswählen":"✖ Auswahl aufheben"};
+ $("cats").insertBefore(ab,$("cats").children[1])}
+Object.keys(PLACES).forEach(p=>{$("origin").add(new Option(p,p));$("a-place").add(new Option(p,p))});
+for(let k=10;k<=100;k+=10)$("km").add(new Option(k+" km",k));
+$("km").value=100;
+CATS.forEach(c=>$("a-cat").add(new Option(c,c)));
+const today=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
+function reset(){cityOn.clear();venueOn.clear();artistOn.clear();$("sold").checked=true;calMonth=null;$("from").value=today;$("to").value="";$("t1").value="";$("t2").value="";$("origin").value="Wangen an der Aare";$("km").value=100;$("q").value="";partOn.clear();catOn.clear();document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));{const x=$("cats").querySelector(".alt");if(x)x.textContent="✔ Alle auswählen"}apply()}
+$("reset").onclick=reset;
+$("ftoggle").onclick=()=>$("panel").classList.toggle("fold");
+$("share").onclick=()=>{const u="https://heinigeredu.github.io/events-wangen/",msg="Events rund um Wangen an der Aare – schau mal rein: "+u;
+ $("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button><div class="body"><h2>🔗 App-Link weitergeben</h2><p class="desc">Tippe in das Feld, markiere den Link und kopiere ihn (Handy: lange drücken → «Kopieren»). Dann in WhatsApp einfügen.</p><input id="shu" readonly value="'+u+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit"><div class="btns"><button class="mkb on w" id="shc">📋 Link kopieren</button><a href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">💬 In WhatsApp senden ↗</a><a href="mailto:?subject='+encodeURIComponent("Events Wangen")+'&body='+encodeURIComponent(msg)+'">✉️ Per E-Mail</a></div><p class="desc" id="shm" style="font-size:12.5px;margin-top:10px">Wichtig: Die Person kann die App nur öffnen, wenn du sie auf claude.ai bei «Teilen» freigegeben hast. Einzelne Anlässe kannst du immer senden: im Anlass «📤 An Freund senden».</p></div>';
+ $("ov").classList.add("on");document.body.style.overflow="hidden";$("dx").onclick=closeDlg;const inp=$("shu");setTimeout(()=>{inp.focus();inp.select()},50);
+ $("shc").onclick=async()=>{inp.focus();inp.select();let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(x){}}$("shc").textContent=ok?"✔ Kopiert":"Markiert – jetzt kopieren (Strg+C)"}};
+$("inst").onclick=()=>{$("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button><div class="ph">📱</div><div class="body"><h2>Als App auf dem Handy speichern</h2><div class="desc"><b>iPhone (Safari):</b> unten auf das Teilen-Symbol tippen → «Zum Home-Bildschirm».<br><br><b>Android (Chrome):</b> oben rechts ⋮ → «App installieren» bzw. «Zum Startbildschirm hinzufügen».<br><br><b>Link weitergeben:</b> mit «🔗 Link teilen». Die Merkliste und «Mein Plan» werden auf jedem Gerät separat gespeichert.</div><div class="btns"><button id="dc">Schliessen</button></div></div>';$("ov").classList.add("on");document.body.style.overflow="hidden";$("dx").onclick=$("dc").onclick=closeDlg};
+(function pwa(){try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,"#0a5b63");g.addColorStop(1,"#2f80c7");x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle="#fff";x.fillRect(32,44,116,104);x.fillStyle="#f28c1e";x.fillRect(32,44,116,28);x.fillStyle="#0a5b63";for(let r=0;r<3;r++)for(let q=0;q<4;q++)x.fillRect(44+q*26,84+r*19,16,11);
+ const url=c.toDataURL("image/png");for(const rel of["apple-touch-icon","icon"]){const l=document.createElement("link");l.rel=rel;l.href=url;document.head.appendChild(l)}
+ const man={name:"Events Wangen",short_name:"Events",start_url:location.href.split("#")[0],display:"standalone",background_color:"#f3f8f7",theme_color:"#0e7c86",icons:[{src:url,sizes:"180x180",type:"image/png"}]};
+ const ml=document.createElement("link");ml.rel="manifest";ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(ml)}catch(e){}})();
+const LM="events-wangen-murten-marks";let view="all";
+function loadM(){try{return JSON.parse(localStorage.getItem(LM)||"{}")}catch(e){return{}}}
+function saveM(m){try{localStorage.setItem(LM,JSON.stringify(m))}catch(e){}}
+function toggleMark(e,t){const m=loadM();const o=m[e.key]||{snap:null,w:0,p:0};o[t]=o[t]?0:1;o.snap={key:e.key,title:e.title,orig:e.orig||e.title,place:e.place,d1:e.d1,d2:e.d2,t1:e.t1,t2:e.t2,cat:e.cat,src:e.src,img:e.img,note:e.note,sold:e.sold,km:e.km};if(!o.w&&!o.p)delete m[e.key];else m[e.key]=o;saveM(m);}
+const mkOn=(e,t)=>{const o=loadM()[e.key];return !!(o&&o[t])};
+function markBtns(e,i){return '<button class="mkb w'+(mkOn(e,"w")?" on":"")+'" data-act="w" data-i="'+i+'">'+(mkOn(e,"w")?"⭐ Gemerkt":"☆ Merken")+'</button><button class="mkb p'+(mkOn(e,"p")?" on":"")+'" data-act="p" data-i="'+i+'">'+(mkOn(e,"p")?"✅ Ich bin dabei":"📅 Ich gehe hin")+'</button>'}
+function renderTabs(){const m=loadM();const nw=Object.values(m).filter(o=>o.w).length,np=Object.values(m).filter(o=>o.p).length;
+ $("tabs").innerHTML=[["all","🔍 Alle Anlässe",""],["wish","⭐ Merkliste",nw],["plan","📅 Mein Plan",np]].map(t=>'<button class="tab'+(view===t[0]?" on":"")+'" data-v="'+t[0]+'">'+t[1]+(t[2]!==""?' <small>('+t[2]+')</small>':"")+'</button>').join("");
+ $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{view=b.dataset.v;render();window.scrollTo({top:0,behavior:"smooth"})})}
+function srcKeys(e){const r=[];for(const x of e.src){let m;if(m=x.u.match(/x-(\d{15,})\.html/))r.push("ef:"+m[1]);else if(m=x.u.match(/x_A([A-Za-z0-9_-]{6})$/))r.push("sg:"+m[1]);else if(m=x.u.match(/kofmehl\.net\/programm\/([^/]+)/))r.push("ko:"+m[1])}return r}
+function pick(e,N){for(const k of srcKeys(e)){const v=window[N]&&window[N][k];if(v)return v}return""}
+function geoOf(e){for(const k of srcKeys(e)){const g=window.GEO&&window.GEO[k];if(g)return g}return null}
+function mapQ(e){const g=geoOf(e);if(g)return g[0]+","+g[1];const a=addrOf(e);if(a)return a+(/\d{4}/.test(a)?"":", "+e.place)+", Schweiz";return e.place+", Schweiz"}
+function descOf(e){return e.desc||pick(e,"DESC")}
+function addrOf(e){return e.addr||pick(e,"ADDR")}
+function priceOf(e){return e.price||pick(e,"PRICE")}
+function imgsOf(e){const I=window.IMGS;if(!I)return[];for(const x of e.src){const m=x.u.match(/x-(\d{15,})\.html/);if(m&&I["ef:"+m[1]])return I["ef:"+m[1]].map(n=>"https://res.eventfrog.net/"+n)}return[]}
+window.imgFail=el=>{const d=document.createElement("div");d.className="ph"+el.dataset.cl;d.textContent=CE[el.dataset.cat]||"📍";el.replaceWith(d)};
+const CE={"Tanz":"💃","Party & Ausgang":"🎉","Musik":"🎵","Bühne & Comedy":"🎭","Festival & Kultur":"🎪","Sport":"⚽","Familie & Märkte":"👨‍👩‍👧"};
+function icsText(evs){const z=t=>String(t||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,m=>"\\"+m);
+ const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Events Wangen//DE","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Events Wangen – Mein Plan","BEGIN:VTIMEZONE","TZID:Europe/Zurich","BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
+ evs.forEach(e=>{const d1=e.d1.replace(/-/g,""),d2=e.d2.replace(/-/g,"");L.push("BEGIN:VEVENT","UID:"+String(e.key).replace(/[^A-Za-z0-9]/g,"").slice(0,60)+"@events-wangen","DTSTAMP:"+stamp);
+  if(e.t1){const a=e.t1.replace(":","")+"00";let b=e.t2?e.t2.replace(":","")+"00":null;if(!b){const m=(+e.t1.slice(0,2)+2)%24;b=String(m).padStart(2,"0")+e.t1.slice(3)+"00"}
+   L.push("DTSTART;TZID=Europe/Zurich:"+d1+"T"+a,"DTEND;TZID=Europe/Zurich:"+d1+"T"+b)}
+  else{const n=new Date(e.d2+"T12:00");n.setDate(n.getDate()+1);L.push("DTSTART;VALUE=DATE:"+d1,"DTEND;VALUE=DATE:"+n.toISOString().slice(0,10).replace(/-/g,""))}
+  const ad=addrOf(e);L.push("SUMMARY:"+z(e.title),"LOCATION:"+z(ad?(ad.includes(e.place)?ad:ad+", "+e.place):e.place),"DESCRIPTION:"+z([e.note,priceOf(e),e.src&&e.src[0]?e.src[0].u:""].filter(Boolean).join("\n")),"CATEGORIES:Anlass","END:VEVENT")});
+ L.push("END:VCALENDAR");return L.join("\r\n")}
+async function dlIcs(evs,name){try{if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(d){await d.save({filename:name,data:icsText(evs)});return}}}catch(x){if(x&&/declin|cancel|abort/i.test(String(x.code||x.message||"")))return}
+ const b=new Blob([icsText(evs)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function openDlg(i){const e=window.__evs&&window.__evs[i];if(!e)return;
+ const dt=e.d1!==e.d2?fmtD(e.d1)+" – "+fmtD(e.d2):fmtD(e.d1);const tm=e.t1?e.t1+(e.t2?" – "+e.t2+" Uhr":" Uhr"):"Uhrzeit offen (bitte beim Veranstalter prüfen)";
+ const big=e.img?e.img.replace("/teaser/222x222/","/teaser/evo/1x1/"):"";
+ const cl=e.cat==="Tanz"?" tanz":e.cat==="Party & Ausgang"?" party":"";
+ $("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button>'+(e.img?'<img class="hero'+(/ticketcorner/.test(e.img)?' small':'')+'" referrerpolicy="no-referrer" alt="" src="'+esc(e.img)+'" data-cl="'+cl+'" data-cat="'+esc(e.cat)+'" onerror="imgFail(this)">':'<div class="ph'+cl+'">'+(CE[e.cat]||"📍")+'</div>')+
+ '<div class="body"><h2>'+esc(e.title)+'</h2><div><span class="tag'+cl+'">'+esc(e.cat)+'</span><span class="tag km">'+e.km+' km von '+esc(F.origin)+'</span>'+(e.sold?'<span class="tag soldtag">Ausverkauft</span>':'')+'</div>'+
+ (imgsOf(e).length>1?'<div class="gal">'+imgsOf(e).map(u=>'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(u)+'" onerror="this.remove()">').join("")+'</div>':'')+(descOf(e)?'<p class="desc">'+esc(descOf(e))+'</p>':'')+'<div class="rows"><b>Datum</b><span>'+dt+'</span><b>Zeit</b><span>'+tm+'</span><b>Ort</b><span>'+esc(e.place)+'</span>'+(addrOf(e)?'<b>Adresse</b><span>'+esc(addrOf(e))+'</span>':'')+(priceOf(e)?'<b>Preis</b><span>'+esc(priceOf(e))+'</span>':'')+(e.note?'<b>Hinweis</b><span>'+esc(e.note)+'</span>':'')+'<b>Quellen</b><span>'+e.src.map(x=>esc(SRC[x.k]?SRC[x.k][0]:x.k)).join(", ")+'</span></div>'+
+ '<iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Karte" src="https://maps.google.com/maps?q='+encodeURIComponent(mapQ(e))+'&z='+(addrOf(e)||geoOf(e)?16:13)+'&output=embed"></iframe><div style="margin-top:6px"><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ(e))+'" target="_blank" rel="noopener" style="font-size:13px;color:var(--lake)">Karte gross in Google Maps ↗</a></div>'+'<div class="btns">'+markBtns(e,i)+e.src.map(x=>'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">Zur Seite: '+esc(SRC[x.k]?SRC[x.k][0]:x.k)+' ↗</a>').join("")+'<button class="sec" id="dics">📆 In Kalender (.ics)</button><button class="sec" id="dsh">📤 An Freund senden</button><button class="sec" id="dt">✎ Titel ändern</button><button class="sec" id="dc">Schliessen</button></div></div>';
+ $("ov").classList.add("on");document.body.style.overflow="hidden";
+ $("dx").onclick=$("dc").onclick=closeDlg;
+ $("dlg").querySelectorAll(".mkb").forEach(b=>b.onclick=()=>{toggleMark(e,b.dataset.act);openDlg(i);render()});
+ $("dics").onclick=()=>dlIcs([e],"anlass-"+e.d1+".ics");
+ $("dsh").onclick=async()=>{const link=e.src&&e.src[0]?e.src[0].u:location.href;
+  const msg="📅 "+e.title+"\n🗓 "+dt+(e.t1?", "+e.t1+" Uhr":"")+"\n📍 "+e.place+(addrOf(e)?", "+addrOf(e):"")+(priceOf(e)?"\n💰 "+priceOf(e):"")+(e.note?"\nℹ️ "+e.note:"")+(descOf(e)?"\n\n"+(descOf(e).length>350?descOf(e).slice(0,350).replace(/\s+\S*$/,"")+" …":descOf(e)):"")+"\n\n🔗 Alle Infos & Tickets:\n"+e.src.map(x=>x.u).filter((u,k,a)=>a.indexOf(u)===k).slice(0,2).join("\n");
+  if(navigator.share){try{await navigator.share({title:e.title,text:msg});return}catch(x){if(x&&x.name==="AbortError")return}}
+  window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener")};
+ $("dt").onclick=()=>{closeDlg();editTitle(e.key)}}
+function closeDlg(){$("ov").classList.remove("on");document.body.style.overflow=""}
+$("ov").onclick=ev=>{if(ev.target===$("ov"))closeDlg()};
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDlg()});
+$("list").addEventListener("click",ev=>{const mb=ev.target.closest(".mkb");if(mb){toggleMark(window.__evs[+mb.dataset.i],mb.dataset.act);render();return}if(ev.target.closest("a,button,input"))return;const c=ev.target.closest(".ev.clk");if(c)openDlg(+c.dataset.i)});
+$("go").onclick=apply;
+$("q").onkeydown=e=>{if(e.key==="Enter")apply()};
+const fmtD=d=>new Date(d+"T12:00").toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtS=d=>new Date(d+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function overlap(a1,a2,b1,b2){return a1<b2&&b1<a2}
+const ARTG={"Schweizer Mundart & Pop": "Seven|Jan Seven Dettwyler;Bastian Baker;Patent Ochsner;Züri West;Lo & Leduc|Lo und Leduc;Span;Hecht;Plüsch;Baschi;Pegasus;Kunz;Padi Bernhard;Sophie Hunger;Polo Hofer;Stiller Has;Büne Huber;Mani Matter;Marc Sway;Luca Hänni;Nemo;DJ Bobo;Yello;George;Halunke;Gölä;Trauffer;Francine Jordi;Bligg;Stress;Kuno Lauener;Mash;Lena;Pablo Nouvelle;Zian;Dabu Fantastic;Troubas Kater;Heimweh;Seiler und Speer|Seiler & Speer;Hubert von Goisern", "Pop": "Coldplay;Ed Sheeran;Taylor Swift;Adele;Pink|P!nk;Lady Gaga;Madonna;Elton John;Phil Collins;Sting;Robbie Williams;Bryan Adams;Shakira;Rod Stewart;Michael Jackson;Prince;ABBA;Roxette;Sunrise Avenue;Rea Garvey;Milow;Dua Lipa;Harry Styles;Bruno Mars;Justin Bieber;Ariana Grande;Rihanna;Beyonce;Katy Perry;Britney Spears;Celine Dion;Whitney Houston;George Michael;Mark Forster;Max Giesinger;Lena Meyer-Landrut;Cro;Wincent Weiss;Tom Odell;Lewis Capaldi;Sam Smith;Shawn Mendes;Billie Eilish;Olivia Rodrigo;Sabrina Carpenter;The Weeknd;Jason Derulo;Mika;Lionel Richie;Simply Red;Take That;Backstreet Boys;Westlife;Boyzone;Art Garfunkel;Barry Manilow", "Rock": "U2;The Rolling Stones|Rolling Stones;The Beatles|Beatles;Queen;Bon Jovi;Bruce Springsteen;Pink Floyd;Depeche Mode;Muse;Foo Fighters;Imagine Dragons;Green Day;Red Hot Chili Peppers;Nirvana;Pearl Jam;Radiohead;Oasis;Blur;Kings of Leon;The Killers;Arctic Monkeys;Scorpions;Status Quo;Aerosmith;Def Leppard;Kiss;Billy Talent;Santana;Gary Moore;Joe Cocker;Lenny Kravitz;Dire Straits;Fleetwood Mac;Eagles;Bee Gees;Europe;Gotthard;Krokus;Shakra;The Who;Led Zeppelin;The Cure;The Smashing Pumpkins;Sum 41;Blink-182;Ska-P;Skassapunka;Turbobier;Die Toten Hosen;Die Ärzte;Böhse Onkelz;Tokio Hotel;Silbermond;Revolverheld;Wir sind Helden;Sportfreunde Stiller;Herbert Grönemeyer;Peter Maffay;Udo Lindenberg;Nena;Falco;Kraftklub;Casper;Rise Against;The Offspring;Bad Religion;Rancid", "Metal & Hardrock": "Metallica;AC/DC|ACDC;Iron Maiden;Guns N' Roses|Guns N Roses;Black Sabbath|Ozzy Osbourne;Deep Purple;Whitesnake;Mötley Crüe;Rammstein;Linkin Park;Slipknot;Sabaton;Powerwolf;Judas Priest;Motörhead;Slayer;Megadeth;Pantera;System of a Down;Disturbed;Avenged Sevenfold;Volbeat;Within Temptation;Nightwish;Evanescence;Eluveitie;Celtic Frost;Dimmu Borgir;Amon Amarth;Hammerfall;Helloween;Accept;Kreator;Sodom;Fateful Finality;Mad Sox;The Order", "Schlager & Volksmusik": "Helene Fischer;Andrea Berg;Beatrice Egli;Andreas Gabalier;Florian Silbereisen;Roland Kaiser;Howard Carpendale;Vicky Leandros;Michelle;Matthias Reim;Semino Rossi;Voxxclub;Wolfgang Petry;Nino de Angelo;Kastelruther Spatzen;Ben Zucker;Schlager;Oesch's die Dritten|Oeschs die Dritten;Francine Jordi;Melanie Oesch;Nicole Bernegger", "Hip-Hop & Rap": "Stress;Bligg;Knackeboul;Eminem;Kendrick Lamar;Drake;Snoop Dogg;Dr. Dre;50 Cent;Jay-Z;Kanye West|Ye;Travis Scott;Cro;Sido;Capital Bra;Bushido;Fler;Haftbefehl;Apache 207;Samra;Kontra K;Cypress Hill;Wu-Tang Clan;Beastie Boys;Fantastischen Vier|Fanta 4;Deichkind;Marteria;Casper;Lo & Leduc;Dabu Fantastic;Nemo;Loco Escrito;Ali As;Hecht", "Soul, Jazz & Blues": "Seven|Jan Seven Dettwyler;The Kingdom Choir;Joe Cocker;Aretha Franklin;Ray Charles;Stevie Wonder;Amy Winehouse;Norah Jones;Diana Krall;Michael Bublé|Michael Buble;Gregory Porter;Jamie Cullum;Joss Stone;John Legend;Alicia Keys;Lionel Richie;Bluedög;Bluesrock;Montreux Jazz;Sophie Hunger;Gospel;Blues", "Elektro & DJ": "David Guetta;Calvin Harris;Avicii;Martin Garrix;Tiësto|Tiesto;Alan Walker;Kygo;Robin Schulz;Paul Kalkbrenner;Boris Brejcha;Alle Farben;Felix Jaehn;Lost Frequencies;Swedish House Mafia;Armin van Buuren;Eric Prydz;Solomun;Peter Kruder;Yello;DJ Bobo;Mc Fitti;Scooter;Moby;Prodigy;Chemical Brothers;Faithless;Oliver Heldens", "Comedy & Kabarett": "Emil|Emil Steinberger;Michael Elsener;Cenk und Retto|Cenk & Retto|Cenk;Charles Nguela;Dominic Deville;Gabriel Vetter;Viktor Giacobbo;Mike Müller;Lorenz Keiser;Peach Weber;Bänz Friedli;Stefan Büsser;Fabian Unteregger;Claudio Zuccolini;Joël von Mutzenbecher;Müslüm;Phil Dankner;Hazel Brugger;Riklin & Schaub|Riklin und Schaub;Sven Ivanić|Sven Ivanic;Matthias Jung;Arn&Arn|Arn und Arn;Michael Mittermeier;Mario Barth;Dieter Nuhr;Bastian Bielendorfer;Carolin Kebekus;Olaf Schubert;Hape Kerkeling;Otto Waalkes|Otto;Rick Kavanian;Bülent Ceylan;Luke Mockridge;Chris Tall;Atze Schröder;Kaya Yanar;Eckart von Hirschhausen;Urban Priol;Josef Hader;Alfred Dorfer;Stermann & Grissemann|Stermann und Grissemann;Rowan Atkinson;Trevor Noah;Kevin Hart;Russell Peters;Michel Gammenthaler;Christoph Simon;Sven Garrecht;Monika Romer;Schön&Gut|Schoen und Gut;Frölein Da Capo;Stand Up Bern;Laugh Out Lyss"};
+const ARTGEN={};const ARTISTS_STD=[];Object.keys(ARTG).forEach(g=>ARTG[g].split(";").forEach(x=>{x=x.trim();if(!x)return;if(!ARTGEN[x])ARTGEN[x]=[];ARTGEN[x].push(g);if(!ARTISTS_STD.includes(x))ARTISTS_STD.push(x)}));
+let genreSel="";
+let ARTX=[];try{ARTX=JSON.parse(localStorage.getItem("events-wangen-artists")||"[]")}catch(x){}
+const artNorm=t=>(" "+String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g," ").trim()+" ");
+const artKeys=a=>a.split("|").map(artNorm);
+const artHit=(e,a)=>{const t=artNorm(e.title);return artKeys(a).some(k=>t.includes(k))};
+let artistOn=new Set(),artQ="";
+let F=null,cityOn=new Set(),venueOn=new Set(),calMonth=null;
+const VENUES=[["ko","Kofmehl Solothurn"],["ku","KUFA Lyss"],["es","Estrich Winistorf"],["kt","Kellertheater Wangen"],["so","SOHO Club Wangen"]];
+function apply(){F={from:$("from").value,to:$("to").value,t1:$("t1").value,t2:$("t2").value,km:$("km").value,origin:$("origin").value,q:$("q").value,sort:$("sort").value,parts:[...partOn],cats:[...catOn],cities:[...cityOn],venues:[...venueOn],artists:[...artistOn],sold:$("sold").checked};render()}
+function pass(e,ignoreDate,noVenue,noArt){
+ const from=F.from,to=F.to,w1=toMin(F.t1),w2=toMin(F.t2),max=+F.km,q=F.q.trim().toLowerCase();
+ const pOn=new Set(F.parts),cOn=new Set(F.cats);
+ // Ort / Lokal gewählt: alle seine Anlässe zeigen – Umkreis, Datum, Zeit und Kategorie spielen dann keine Rolle
+ if((F.cities.length||(F.venues&&F.venues.length&&!noVenue))){
+  if(F.sold&&e.sold)return false;
+  if(F.cities.length&&!F.cities.includes(e.place))return false;
+  if(!noVenue&&F.venues&&F.venues.length&&!e.src.some(x=>F.venues.includes(x.k)))return false;
+  if(!noArt&&F.artists&&F.artists.length&&!F.artists.some(a=>artHit(e,a)))return false;
+  if(q&&!(e.title+" "+e.place+" "+e.note).toLowerCase().includes(q))return false;
+  return true}
+ if(!ignoreDate){if(from&&e.d2<from)return false; if(to&&e.d1>to)return false}
+ if(e.km>max)return false;
+ if(F.sold&&e.sold)return false;
+ if(F.cities.length&&!F.cities.includes(e.place))return false;
+ if(!noVenue&&F.venues&&F.venues.length&&!e.src.some(x=>F.venues.includes(x.k)))return false;
+ if(!noArt&&F.artists&&F.artists.length&&!F.artists.some(a=>artHit(e,a)))return false;
+ if(cOn.size&&!cOn.has(e.cat))return false;
+ if(q&&!(e.title+" "+e.place+" "+e.note).toLowerCase().includes(q))return false;
+ if(e.t1){let a=toMin(e.t1),b=toMin(e.t2||"24:00");if(b<=a)b=1440;
+  if(pOn.size&&![...pOn].some(n=>{const p=PARTS.find(x=>x[0]===n);return overlap(a,b,p[1],p[2])}))return false;
+  if(w1!=null||w2!=null){if(!overlap(a,b,w1??0,w2??1440))return false}}
+ return true}
+function withKm(){const o=PLACES[F.origin];return all().map(e=>(e.km=Math.round(km(o,PLACES[e.place]||o)),e))}
+function render(){
+ if(!F)apply();
+ const from=F.from,max=+F.km;
+ const base=withKm();
+ // Städte-Chips: alle Orte im Umkreis, mit Anzahl (nach den übrigen Filtern)
+ const cnt={};base.filter(e=>pass(e,false)&&true).forEach(e=>cnt[e.place]=(cnt[e.place]||0)+1);
+ const inRange={};base.filter(e=>e.km<=max).forEach(e=>inRange[e.place]=1);
+ const names=Object.keys(inRange).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)||a.localeCompare(b));
+ $("cities").innerHTML='<span class="lbl">Städte</span>'+names.map(n=>'<button class="chip'+(cityOn.has(n)?' on':'')+'" data-c="'+esc(n)+'">'+esc(n)+' <small>'+(cnt[n]||0)+'</small></button>').join("")+(cityOn.size?'<button class="link" id="cityclr">alle Städte</button>':'');
+ $("cities").querySelectorAll("button.chip").forEach(b=>b.onclick=()=>{const c=b.dataset.c;cityOn.has(c)?cityOn.delete(c):cityOn.add(c);apply()});
+ const clr=$("cityclr");if(clr)clr.onclick=()=>{cityOn.clear();apply()};
+ {const vc={};base.filter(e=>!(F.sold&&e.sold)).forEach(e=>e.src.forEach(x=>{vc[x.k]=(vc[x.k]||0)+1}));
+  $("venues").innerHTML=VENUES.map(v=>'<button class="chip'+(venueOn.has(v[0])?' on':'')+'" data-v="'+v[0]+'">'+esc(v[1])+' <small>'+(vc[v[0]]||0)+'</small></button>').join("")+(venueOn.size?'<button class="link" id="venclr">alle Lokale</button>':'');
+  $("venues").querySelectorAll("button.chip").forEach(b=>b.onclick=()=>{const c=b.dataset.v;venueOn.has(c)?venueOn.delete(c):venueOn.add(c);apply()});
+  const vcl=$("venclr");if(vcl)vcl.onclick=()=>{venueOn.clear();apply()}}
+ {const all=ARTISTS_STD.concat(ARTX.filter(x=>!ARTISTS_STD.includes(x)));const pool=base.filter(e=>pass(e,false,false,true));
+  const cn={};all.forEach(a=>{cn[a]=pool.filter(e=>artHit(e,a)).length});
+  const q=artNorm(artQ).trim();
+  const gOf=a=>ARTGEN[a]||["Eigene"];const gcount={};all.forEach(a=>{if(cn[a]>0||ARTX.includes(a))gOf(a).forEach(g=>gcount[g]=(gcount[g]||0)+1)});
+  $("genres").innerHTML='<button class="chip alt'+(genreSel?'':' on')+'" data-g="">Alle Bereiche</button>'+Object.keys(ARTG).concat(ARTX.length?["Eigene"]:[]).map(g=>'<button class="chip alt'+(genreSel===g?' on':'')+'" data-g="'+esc(g)+'">'+esc(g)+' <small>'+(gcount[g]||0)+'</small></button>').join("");
+  $("genres").querySelectorAll("button").forEach(b=>b.onclick=()=>{genreSel=b.dataset.g;render()});
+  let list=all.filter(a=>artistOn.has(a)||((cn[a]>0||ARTX.includes(a))&&(!genreSel||gOf(a).includes(genreSel))&&(!q||artNorm(a).includes(q)))).sort((a,b)=>(artistOn.has(b)-artistOn.has(a))||cn[b]-cn[a]||a.localeCompare(b));
+  $("artists").innerHTML=(list.length?"":'<span class="hin">Keine Treffer – mit «+» eigenen Künstler hinzufügen.</span>')+list.map(a=>'<button class="chip'+(artistOn.has(a)?' on':'')+'" data-a="'+esc(a)+'">'+esc(a.split("|")[0])+' <small>'+cn[a]+'</small></button>'+(ARTX.includes(a)?'<button class="chip alt" data-ax="'+esc(a)+'" title="Entfernen" style="padding:2px 7px">✕</button>':'')).join("")+(genreSel&&list.some(a=>!artistOn.has(a))?'<button class="link" id="artgall">alle «'+esc(genreSel)+'» wählen</button>':'')+(artistOn.size?'<button class="link" id="artclr">Auswahl aufheben</button>':'');
+  const ga=$("artgall");if(ga)ga.onclick=()=>{list.forEach(a=>artistOn.add(a));apply()};
+  $("artists").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const c=b.dataset.a;artistOn.has(c)?artistOn.delete(c):artistOn.add(c);apply()});
+  $("artists").querySelectorAll("button[data-ax]").forEach(b=>b.onclick=()=>{const c=b.dataset.ax;ARTX=ARTX.filter(x=>x!==c);artistOn.delete(c);localStorage.setItem("events-wangen-artists",JSON.stringify(ARTX));apply()});
+  const ac=$("artclr");if(ac)ac.onclick=()=>{artistOn.clear();apply()};
+  const ab=$("artadd"),raw=artQ.trim();const known=all.some(a=>artKeys(a).includes(artNorm(raw)));
+  ab.style.display=raw&&!known?"":"none";ab.textContent="＋ «"+raw+"» hinzufügen";
+  ab.onclick=()=>{ARTX.push(raw);genreSel="";localStorage.setItem("events-wangen-artists",JSON.stringify(ARTX));artistOn.add(raw);artQ="";$("artq").value="";apply()}}
+ renderCal(base);
+ renderTabs();
+ const isAll=view==="all";$("panel").style.display=isAll?"":"none";document.querySelector(".bar").style.display=isAll?"":"none";
+ let evs;
+ if(!isAll){const M=loadM(),t=view==="wish"?"w":"p";const live=new Map(base.map(e=>[e.key,e]));
+  evs=Object.keys(M).filter(k=>M[k][t]).map(k=>live.get(k)||Object.assign({},M[k].snap,{src:M[k].snap.src||[],dups:0}));
+  evs.sort((a,b)=>a.d1.localeCompare(b.d1)||(a.t1||"99").localeCompare(b.t1||"99"));
+  const today=iso(new Date());
+  if(!evs.length){$("list").innerHTML='<div class="empty">'+(t==="w"?"Deine Merkliste ist noch leer.<br>Tippe bei einem Anlass auf «☆ Merken».":"Dein Plan ist noch leer.<br>Tippe bei einem Anlass auf «📅 Ich gehe hin».")+'</div>';return}
+  window.__evs=evs;let h="",last="";evs.forEach((e,ei)=>{const key=e.d1;if(key!==last){h+='<div class="day">'+fmtD(key)+(key<today?' (vorbei)':'')+'</div>';last=key}h+=cardHtml(e,ei,key)});if(t==="p")h='<div class="icsbar"><button class="mkb p" id="icsall">📆 Ganzen Plan als Kalender-Datei (.ics)</button><span> für Outlook (privat) und den Organizer – Anlässe werden beim erneuten Einlesen nicht doppelt</span></div>'+h;$("list").innerHTML=h;const ia=$("icsall");if(ia)ia.onclick=()=>dlIcs(evs,"mein-plan-events-wangen.ics");return}
+ evs=base.filter(e=>pass(e,false));
+ const dk=e=>e.d1<(from||e.d1)?from:e.d1;
+ if(F.sort==="km")evs.sort((a,b)=>a.km-b.km||dk(a).localeCompare(dk(b))||(a.t1||"99").localeCompare(b.t1||"99")||a.title.localeCompare(b.title));
+ else evs.sort((a,b)=>dk(a).localeCompare(dk(b))||(a.t1||"99").localeCompare(b.t1||"99")||a.km-b.km);
+ $("count").textContent=evs.length+" Anlässe gefunden"+(max<1000?" im Umkreis von "+max+" km um "+F.origin:"")+(F.sold?" (ohne Ausverkaufte)":"");
+ if(!evs.length){$("list").innerHTML='<div class="empty">Keine Anlässe für diese Filter. Umkreis erweitern, Datum ändern oder «Ausverkaufte ausblenden» abschalten.</div>';return}
+ let html="",last="";
+ window.__evs=evs;let ix=0;
+ for(const e of evs){const ei=ix++;
+  const key=e.d1<(from||e.d1)?from:e.d1;
+  if(F.sort!=="km"&&key!==last){html+='<div class="day">'+fmtD(key)+'</div>';last=key}
+  html+=cardHtml(e,ei,key);
+ }
+ $("list").innerHTML=html;
+}
+// ---- Schnellwahl & Kalender ----
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function setDay(s){$("from").value=s;$("to").value=s;apply()}
+function buildQuick(){
+ const t=new Date();t.setHours(12);const box=$("quick");box.innerHTML='<span class="lbl">Tag</span>';
+ const add=(label,fn,cls)=>{const b=document.createElement("button");b.className="chip"+(cls?" "+cls:"");b.textContent=label;b.onclick=fn;box.appendChild(b)};
+ add("Heute",()=>setDay(iso(t)));add("Morgen",()=>setDay(iso(addDays(t,1))));add("Übermorgen",()=>setDay(iso(addDays(t,2))));
+ const dow=(t.getDay()+6)%7,mon=addDays(t,-dow),names=["Mo","Di","Mi","Do","Fr","Sa","So"];
+ for(let i=0;i<7;i++){const d=addDays(mon,i);add(names[i]+" "+d.getDate()+".",()=>setDay(iso(d)),"wd"+(iso(d)<iso(t)?" past":"")+(iso(d)===iso(t)?" today":""))}
+ add("Alle ab heute",()=>{$("from").value=iso(t);$("to").value="";apply()},"alt");
+}
+function cardHtml(e,ei,key){
+  const range=e.d1!==e.d2?fmtS(e.d1)+" – "+fmtS(e.d2):"";
+  const ek=esc(e.key).replace(/'/g,"&#39;"),eo=esc(e.orig).replace(/'/g,"&#39;");
+  const head=editing===e.key
+   ?'<div style="display:flex;gap:6px;margin-bottom:4px"><input id="te" value="'+esc(e.title)+'" onkeydown="if(event.key===\'Enter\')saveTitle(\''+ek+'\',this.value,\''+eo+'\');if(event.key===\'Escape\')cancelEdit()"><button class="primary" onclick="saveTitle(\''+ek+'\',document.getElementById(\'te\').value,\''+eo+'\')">OK</button><button class="chip" onclick="cancelEdit()">✕</button></div>'
+   :'<h3>'+esc(e.title)+' <button class="link" style="font-size:12px" onclick="editTitle(\''+ek+'\')">✎ Titel ändern</button></h3>';
+  const cl=e.cat==="Tanz"?" tanz":e.cat==="Party & Ausgang"?" party":"";
+  return '<div class="ev clk'+cl+(e.sold?' sold':'')+'" data-i="'+ei+'">'+(e.img?'<img class="pic" loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(e.img)+'" onerror="this.remove()">':'')+head+'<div class="meta">'+(F.sort==="km"?'<span>📅 '+fmtS(key)+'</span>':'')+'<span>📍 '+esc(e.place)+'</span><span>🕐 '+(e.t1?e.t1+(e.t2?"–"+e.t2:""):'<span class="tag warn">Zeit offen</span>')+'</span>'+(range?'<span>📅 '+range+'</span>':'')+'</div><div style="margin-top:6px"><span class="tag'+cl+'">'+esc(e.cat)+'</span><span class="tag km">'+e.km+' km</span>'+(e.sold?'<span class="tag soldtag">Ausverkauft</span>':'')+'</div>'+(e.note?'<div class="meta" style="margin-top:4px">'+esc(e.note)+'</div>':'')+markBtns(e,ei)+'<div class="src">Quelle'+(e.src.length>1?'n ('+e.src.length+', zusammengeführt)':'')+': '+e.src.map(s=>'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(SRC[s.k]?SRC[s.k][0]:s.k)+'</a>').join("")+'</div></div>';
+}
+function renderCal(base){
+ if(!calMonth){const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1)}
+ const y=calMonth.getFullYear(),m=calMonth.getMonth(),cnt={};
+ base.filter(e=>pass(e,true)).forEach(e=>{let d=new Date(e.d1+"T12:00"),end=new Date(e.d2+"T12:00");for(let n=0;d<=end&&n<62;n++,d=addDays(d,1)){if(d.getMonth()===m&&d.getFullYear()===y){const k=iso(d);cnt[k]=(cnt[k]||0)+1}}});
+ const first=new Date(y,m,1),lead=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),sel=F.from&&F.from===F.to?F.from:"";
+ let h='<div class="calhead"><button class="chip" id="calprev">‹</button><b>'+first.toLocaleDateString("de-CH",{month:"long",year:"numeric"})+'</b><button class="chip" id="calnext">›</button></div><div class="calgrid">'+["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>'<span class="cw">'+x+'</span>').join("");
+ for(let i=0;i<lead;i++)h+='<span></span>';
+ for(let d=1;d<=days;d++){const k=iso(new Date(y,m,d)),c=cnt[k]||0;h+='<button class="cd'+(c?' has':'')+(k===sel?' sel':'')+'" data-d="'+k+'">'+d+(c?'<small>'+c+'</small>':'')+'</button>'}
+ h+='</div>';$("cal").innerHTML=h;
+ $("calprev").onclick=()=>{calMonth=new Date(y,m-1,1);render()};$("calnext").onclick=()=>{calMonth=new Date(y,m+1,1);render()};
+ $("cal").querySelectorAll(".cd").forEach(b=>b.onclick=()=>setDay(b.dataset.d));
+}
+$("sources").innerHTML=Object.values(SRC).map(s=>'<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a></li>').join("")
+ +'<li><a href="https://www.murtentourismus.ch" target="_blank" rel="noopener">Murten Tourismus</a></li><li><a href="https://www.bielbienne.com" target="_blank" rel="noopener">Biel/Bienne Tourismus</a></li><li><a href="https://www.bern.com" target="_blank" rel="noopener">Bern Welcome</a></li><li><a href="https://www.solothurn-city.ch" target="_blank" rel="noopener">Region Solothurn Tourismus</a></li>';
+$("a-go").onclick=()=>{
+ const t=$("a-title").value.trim(),d=$("a-d1").value;
+ if(!t||!d){$("a-msg").textContent="Titel und Datum sind nötig.";return}
+ const a=load(),r=[t,$("a-place").value,d,$("a-d2").value||d,$("a-t1").value||null,$("a-t2").value||null,$("a-cat").value,[["own",$("a-url").value||"#"]],""];
+ SRC.own=["Eigener Eintrag","#"];
+ a.push(r);save(a);
+ const before=RAW.length+a.length-1,after=all().length;
+ $("a-msg").textContent=after<before+1-0&&all().length<RAW.map(mk).length+a.length?"Hinzugefügt (als Duplikat mit bestehendem Anlass zusammengeführt).":"Hinzugefügt.";
+ $("a-title").value="";render();
+};
+SRC.own=["Eigener Eintrag","#"];
+buildQuick();
+reset();
+$("artq").addEventListener("input",e=>{artQ=e.target.value;render()});
+(function(){const K="events-wangen-skin",L=[["see","🌊 See"],["abend","🌆 Abend"],["wald","🌲 Wald"],["nacht","🌙 Nacht"]];let cur=localStorage.getItem(K)||"see";
+ const set=v=>{cur=v;if(v==="see")document.documentElement.removeAttribute("data-skin");else document.documentElement.setAttribute("data-skin",v);localStorage.setItem(K,v);const m=document.querySelector('meta[name=theme-color]'),c={see:"#0a5b63",abend:"#4b1f74",wald:"#175c37",nacht:"#0f1a1d"}[v];if(m)m.content=c;$("skin").textContent="🎨 "+L.find(x=>x[0]===v)[1]};
+ set(L.some(x=>x[0]===cur)?cur:"see");$("skin").onclick=()=>set(L[(L.findIndex(x=>x[0]===cur)+1)%L.length][0])})();
+</script>
+<script src="reisen-data.js"></script>
+<script src="nav.js"></script>
+<script src="access.js"></script>
+<script src="hike.js"></script>
+<script src="trip.js"></script>
+</body>
+</html>
