@@ -8,9 +8,9 @@
  const mins=h=>{const m=/^(\d+):(\d\d)/.exec(h||"");return m?+m[1]*60+ +m[2]:0};
  const fh=h=>{const m=mins(h);return m?Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+" h":"–"};
  const all=()=>(window.HIKES||[]).concat(OWN).map(x=>{if(x.d==null&&x.la)x.d=Math.round(dist(ORI[0],ORI[1],x.la,x.lo));return x});
- let tab="all",F={q:"",kt:"",km:0,AC:new Set(),dau:0,len:0,up:0,T:new Set(),sort:"d"};const FK="events-wangen-hike-filter";
- try{const f=JSON.parse(localStorage.getItem(FK)||"null");if(f)F=Object.assign(F,f,{T:new Set(f.T||[]),AC:new Set(f.AC||[])})}catch(e){}
- const svF=()=>{try{localStorage.setItem(FK,JSON.stringify(Object.assign({},F,{T:[...F.T],AC:[...F.AC]})))}catch(e){}};
+ let tab="all",F={q:"",KT:new Set(),km:0,AC:new Set(),dau:0,len:0,up:0,T:new Set(),sort:"d"};const FK="events-wangen-hike-filter";
+ try{const f=JSON.parse(localStorage.getItem(FK)||"null");if(f)F=Object.assign(F,f,{T:new Set(f.T||[]),AC:new Set(f.AC||[]),KT:new Set(f.KT||[])})}catch(e){}
+ const svF=()=>{try{localStorage.setItem(FK,JSON.stringify(Object.assign({},F,{T:[...F.T],AC:[...F.AC],KT:[...F.KT]})))}catch(e){}};
  // Kartenbild: Swisstopo-Landeskarte (Fallback OpenStreetMap), 2×2 Kacheln um den Startpunkt
  function mapBox(h,w,ht,z,cls,C){C=C||2;if(!h.la)return '<div class="mapb '+(cls||"")+'" style="width:'+w+';height:'+ht+'px;display:flex;align-items:center;justify-content:center;font-size:30px">🥾</div>';
   const n=2**z,x=(h.lo+180)/360*n,r=rad(h.la),y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,tx=Math.floor(x-C/2),ty=Math.floor(y-.5),px=(x-tx)*256,py=(y-ty)*256;let im="";
@@ -29,7 +29,7 @@
  function pass(h){
   if(F.q&&!(h.t+" "+(h.desc||"")).toLowerCase().includes(F.q.toLowerCase()))return false;
   if(F.km&&h.d!=null&&h.d>F.km)return false;
-  if(F.kt&&h.kt!==F.kt)return false;
+  if(F.KT.size&&!F.KT.has(h.kt))return false;
   if(F.AC.size&&!F.AC.has(h.ac||"H"))return false;
   if(F.dau&&mins(h.h)>F.dau*60)return false;
   if(F.len&&h.km>F.len)return false;
@@ -52,7 +52,7 @@
   root.innerHTML='<div class="pg"><h2 class="pgh"><span class="pgname"></span></h2>'+
   '<div class="tabs" style="padding:0;margin:0 0 12px">'+tabs.map(t=>'<button class="tab'+(tab===t[0]?" on":"")+'" data-t="'+t[0]+'">'+t[1]+' <small>('+t[2]+')</small></button>').join("")+'</div>'+
   (tab==="all"?'<div class="card"><div class="g2"><div><label>Suche</label><input id="hq" type="search" placeholder="Name, Ort, See …" value="'+esc(F.q)+'"></div>'+
-  '<div><label>Kanton</label><select id="hkt"><option value="">alle Kantone</option>'+(()=>{const c=ktCnt();return Object.keys(KT).filter(k=>c[k]).sort((a,b)=>KT[a].localeCompare(KT[b],"de")).map(k=>'<option value="'+k+'"'+(F.kt===k?" selected":"")+'>'+KT[k]+' ('+c[k]+')</option>').join("")})()+'</select></div>'+
+  '<div style="grid-column:1/-1"><details id="hktd"'+(F.KT.size||F.ktOpen?" open":"")+'><summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--mut)">KANTONE '+(F.KT.size?'<span class="badge" style="background:var(--aare);color:#fff">'+F.KT.size+' gewählt</span>':'<span style="font-weight:400">(alle) – zum Wählen aufklappen</span>')+'</summary><div class="seg" style="margin-top:8px">'+(()=>{const c=ktCnt();return Object.keys(KT).filter(k=>c[k]).sort((a,b)=>KT[a].localeCompare(KT[b],"de")).map(k=>'<button class="chip'+(F.KT.has(k)?" on":"")+'" data-kt="'+k+'">'+KT[k]+' <small>('+c[k]+')</small></button>').join("")})()+(F.KT.size?'<button class="chip alt" id="ktclr">✕ alle Kantone</button>':'')+'</div></details></div>'+
   '<div><label>Umkreis um Wangen</label><select id="hkm">'+opt([0,10,20,30,40,50,60,80,100,150,200,300],F.km,x=>x?x+" km":"ganze Schweiz")+'</select></div>'+
   '<div><label>Dauer höchstens</label><select id="hdau">'+opt([0,1,2,3,4,5,6,8],F.dau,x=>x?x+" h":"egal")+'</select></div>'+
   '<div><label>Länge höchstens</label><select id="hlen">'+opt([0,5,10,15,20,25,30],F.len,x=>x?x+" km":"egal")+'</select></div>'+
@@ -60,15 +60,18 @@
   '<div><label>Sortierung</label><select id="hso"><option value="d"'+(F.sort==="d"?" selected":"")+'>Nächste zuerst</option><option value="h"'+(F.sort==="h"?" selected":"")+'>Kürzeste Dauer</option><option value="km"'+(F.sort==="km"?" selected":"")+'>Kürzeste Strecke</option><option value="a"'+(F.sort==="a"?" selected":"")+'>Wenig Aufstieg</option></select></div></div>'+
   '<div class="seg" style="margin-top:10px"><span class="lbl" style="align-self:center;font-size:12px;color:var(--mut);font-weight:700">Art</span>'+[["H","🥾 Wandern"],["S","🎿 Schneeschuh"],["W","⛄ Winterwandern"]].map(a=>'<button class="chip'+(F.AC.has(a[0])?" on":"")+'" data-ac="'+a[0]+'">'+a[1]+'</button>').join("")+'</div>'+
   '<div class="seg" style="margin-top:8px"><span class="lbl" style="align-self:center;font-size:12px;color:var(--mut);font-weight:700">Schwierigkeit</span>'+["T1","T2","T3","T4"].map(t=>'<button class="chip'+(F.T.has(t)?" on":"")+'" data-sw="'+t+'">'+(t==="T4"?"T4+":t)+' '+({T1:"Spaziergang",T2:"Bergwandern",T3:"anspruchsvoll",T4:"alpin"})[t]+'</button>').join("")+'</div></div>':"")+
-  '<div style="margin:4px 2px 10px;color:var(--mut)">'+items.length+' Wanderungen'+(F.kt?" im Kanton "+KT[F.kt]:"")+(tab==="all"?(F.km?" im Umkreis von "+F.km+" km":(F.kt?"":" in der ganzen Schweiz")):"")+'</div>'+
+  '<div style="margin:4px 2px 10px;color:var(--mut)">'+items.length+' Wanderungen'+(F.KT.size?" in "+[...F.KT].map(k=>KT[k]).join(", "):"")+(tab==="all"?(F.km?" im Umkreis von "+F.km+" km":(F.KT.size?"":" in der ganzen Schweiz")):"")+'</div>'+
   (items.length?items.map(card).join(""):'<div class="card" style="text-align:center;color:var(--mut)">'+(tab==="all"?"Keine Wanderung für diese Filter. Umkreis, Dauer oder Länge lockern.":"Noch nichts hier. Öffne eine Wanderung und tippe auf «Merken» oder «Planen».")+'</div>')+
   '<details class="card"><summary><b>Eigene Wanderung hinzufügen</b></summary><div class="g2" style="margin-top:10px"><div><label>Name</label><input id="on"></div><div><label>Link (optional)</label><input id="ou" placeholder="https://…"></div><div><label>Dauer (Std:Min)</label><input id="oh" placeholder="3:30"></div><div><label>Strecke km</label><input id="ok" type="number" step="0.1"></div><div><label>Aufstieg m</label><input id="oa" type="number"></div><div><label>Abstieg m</label><input id="oab" type="number"></div><div><label>Schwierigkeit</label><select id="oT"><option>T1</option><option>T2</option><option>T3</option><option>T4</option></select></div><div style="align-self:end"><button class="primary" id="oadd" style="width:100%">Hinzufügen</button></div></div></details>'+
   '<p class="note">Quelle: wegwandern.ch (Stand 26.12.2026). Zeiten und Zustand der Wege bitte vor dem Start prüfen. Merkliste und Planung bleiben auf diesem Gerät.</p></div>';
   document.querySelectorAll(".pgname").forEach(el=>el.textContent=window.seiteName?window.seiteName():"Wanderungen");
   root.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  root.querySelectorAll("[data-kt]").forEach(b=>b.onclick=()=>{const t=b.dataset.kt;F.KT.has(t)?F.KT.delete(t):F.KT.add(t);F.ktOpen=true;render()});
+  const kc=document.getElementById("ktclr");if(kc)kc.onclick=()=>{F.KT.clear();render()};
+  const kd=document.getElementById("hktd");if(kd)kd.ontoggle=()=>{F.ktOpen=kd.open;svF()};
   root.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{const t=b.dataset.ac;F.AC.has(t)?F.AC.delete(t):F.AC.add(t);render()});
   root.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const t=b.dataset.sw;F.T.has(t)?F.T.delete(t):F.T.add(t);render()});
-  const bind=(id,k,n)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{F[k]=n?+e.value:e.value;render()}};bind("hkm","km",1);bind("hkt","kt",0);bind("hdau","dau",1);bind("hlen","len",1);bind("hup","up",1);bind("hso","sort",0);
+  const bind=(id,k,n)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{F[k]=n?+e.value:e.value;render()}};bind("hkm","km",1);bind("hdau","dau",1);bind("hlen","len",1);bind("hup","up",1);bind("hso","sort",0);
   const q=document.getElementById("hq");if(q){q.oninput=()=>{F.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{render();const n=document.getElementById("hq");n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)}}
   root.querySelectorAll(".hk").forEach(c=>c.onclick=()=>open(list[+c.dataset.i]));
   root.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const h=list[+b.dataset.star],m=D(h);m.w=!m.w;if(!m.w)delete m.w;sv();render()});
