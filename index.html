@@ -18,6 +18,11 @@
 :root{--ink:#10343a;--mut:#5b7479;--bg:#f3f8f7;--card:#fff;--line:#d6e4e2;--aare:#0e7c86;--aare2:#0a5b63;--lake:#2f80c7;--sun:#f2a93b;--r:14px}
 html[data-skin=nacht]{--ink:#e7eef0;--mut:#9fb4b9;--bg:#0f1a1d;--card:#182a2e;--line:#2a4248;--aare:#27a3ae;--aare2:#0b3f46;--lake:#4a9be0;--sun:#f2b24a;color-scheme:dark}
 html[data-skin=abend]{--ink:#2b1b3d;--mut:#76628a;--bg:#f8f2fb;--card:#fff;--line:#e5d6ef;--aare:#8e3fb8;--aare2:#4b1f74;--lake:#e0568c;--sun:#f59e2b}
+html[data-skin=ferien]{--ink:#3a2a1d;--mut:#8a6f58;--bg:#fff6e6;--card:#fffdf8;--line:#f3dcb8;--aare:#f06a3c;--aare2:#0f8fa3;--lake:#14b8c4;--sun:#ffb300}
+html[data-skin=ferien] body{background:linear-gradient(180deg,#bfeef2 0,#fff6e6 260px)}
+html[data-skin=ferien] header{background:linear-gradient(135deg,#14b8c4 0,#2bc4b0 45%,#ffb300 120%)}
+html[data-skin=ferien] #mainnav a{color:#0f8fa3}html[data-skin=ferien] #mainnav a.on{background:#f06a3c;color:#fff}
+html[data-skin=ferien] .tab.on{background:#f06a3c;color:#fff}
 html[data-skin=wald]{--ink:#1d3322;--mut:#5f7a65;--bg:#f2f7f1;--card:#fff;--line:#d3e3d1;--aare:#2e8b57;--aare2:#175c37;--lake:#7a9a2e;--sun:#e8a33a}
 input,select,textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
 header{transition:background .3s}
@@ -604,8 +609,8 @@ SRC.own=["Eigener Eintrag","#"];
 buildQuick();
 reset();
 $("artq").addEventListener("input",e=>{artQ=e.target.value;render()});
-(function(){const K="events-wangen-skin",L=[["see","🌊 See"],["abend","🌆 Abend"],["wald","🌲 Wald"],["nacht","🌙 Nacht"]];let cur=localStorage.getItem(K)||"see";
- const set=v=>{cur=v;if(v==="see")document.documentElement.removeAttribute("data-skin");else document.documentElement.setAttribute("data-skin",v);localStorage.setItem(K,v);const m=document.querySelector('meta[name=theme-color]'),c={see:"#0a5b63",abend:"#4b1f74",wald:"#175c37",nacht:"#0f1a1d"}[v];if(m)m.content=c;$("skin").textContent="🎨 "+L.find(x=>x[0]===v)[1]};
+(function(){const K="events-wangen-skin",L=[["see","🌊 See"],["abend","🌆 Abend"],["wald","🌲 Wald"],["nacht","🌙 Nacht"],["ferien","🏖️ Ferien"]];let cur=localStorage.getItem(K)||"see";
+ const set=v=>{cur=v;if(v==="see")document.documentElement.removeAttribute("data-skin");else document.documentElement.setAttribute("data-skin",v);localStorage.setItem(K,v);const m=document.querySelector('meta[name=theme-color]'),c={see:"#0a5b63",abend:"#4b1f74",wald:"#175c37",nacht:"#0f1a1d",ferien:"#14b8c4"}[v];if(m)m.content=c;$("skin").textContent="🎨 "+L.find(x=>x[0]===v)[1]};
  set(L.some(x=>x[0]===cur)?cur:"see");$("skin").onclick=()=>set(L[(L.findIndex(x=>x[0]===cur)+1)%L.length][0])})();
 </script>
 <script src="reisen-data.js"></script>
