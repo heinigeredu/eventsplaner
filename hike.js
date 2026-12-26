@@ -36,7 +36,7 @@
   if(F.T.size){const k=/^W?T([1-6])/.exec(h.T||"");const g=k?(+k[1]>=4?"T4":"T"+k[1]):"";if(!F.T.has(g))return false}
   return true}
  const cnt=t=>all().filter(h=>t==="w"?D(h).w:t==="p"?D(h).p&&!D(h).g:D(h).g).length;
- function card(h,i){const m=D(h);return '<div class="hk" data-i="'+i+'">'+mapBox(h,"110px",90,13,"thumb")+'<div style="flex:1;min-width:0"><h3>'+esc(h.t)+'</h3><div class="st"><span>'+tg(h.T)+'</span><span>⏱ '+fh(h.h)+'</span><span>↔ '+h.km+' km</span><span>⬆ '+h.a+' m</span><span>⬇ '+h.ab+' m</span>'+(h.d!=null?'<span>📍 '+h.d+' km von Wangen</span>':''+(h.ac==="S"?"":""))+'</div><div style="margin-top:6px;font-size:13px">'+(m.w?'⭐ gemerkt ':'')+(m.p?'📅 '+fmtD(m.p)+(m.n?' ('+esc(m.p&&m.pers?m.pers+' Pers.':'')+')':'')+' ':'')+(m.g?'✅ gemacht':'')+'</div></div></div>'}
+ function card(h,i){const m=D(h);return '<div class="hk" data-i="'+i+'" style="position:relative"><button class="hstar'+(m.w?" on":"")+'" data-star="'+i+'" title="'+(m.w?"Aus Merkliste entfernen":"In Merkliste")+'" aria-label="Favorit">'+(m.w?"⭐":"☆")+'</button>'+mapBox(h,"110px",90,13,"thumb")+'<div style="flex:1;min-width:0"><h3>'+esc(h.t)+'</h3><div class="st"><span>'+tg(h.T)+'</span><span>⏱ '+fh(h.h)+'</span><span>↔ '+h.km+' km</span><span>⬆ '+h.a+' m</span><span>⬇ '+h.ab+' m</span>'+(h.d!=null?'<span>📍 '+h.d+' km von Wangen</span>':''+(h.ac==="S"?"":""))+'</div><div style="margin-top:6px;font-size:13px">'+(m.w?'⭐ gemerkt ':'')+(m.p?'📅 '+fmtD(m.p)+(m.n?' ('+esc(m.p&&m.pers?m.pers+' Pers.':'')+')':'')+' ':'')+(m.g?'✅ gemacht':'')+'</div></div></div>'}
  // Startauswahl: Erdpyramiden von Euseigne in der Merkliste
  try{if(!localStorage.getItem("events-wangen-hike-seed1")){const u="https://wegwandern.ch/wanderung/erdpyramiden-von-euseigne-la-luette-val-dherens-eringertal-wandern/";(M[u]=M[u]||{}).w=1;localStorage.setItem("events-wangen-hike-seed1","1");sv()}}catch(e){}
  let list=[];
@@ -67,11 +67,12 @@
   const bind=(id,k,n)=>{const e=document.getElementById(id);if(e)e.onchange=()=>{F[k]=n?+e.value:e.value;render()}};bind("hkm","km",1);bind("hdau","dau",1);bind("hlen","len",1);bind("hup","up",1);bind("hso","sort",0);
   const q=document.getElementById("hq");if(q){q.oninput=()=>{F.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{render();const n=document.getElementById("hq");n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)}}
   root.querySelectorAll(".hk").forEach(c=>c.onclick=()=>open(list[+c.dataset.i]));
+  root.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const h=list[+b.dataset.star],m=D(h);m.w=!m.w;if(!m.w)delete m.w;sv();render()});
   const oa=document.getElementById("oadd");if(oa)oa.onclick=()=>{const t=document.getElementById("on").value.trim();if(!t)return;OWN.push({t,u:document.getElementById("ou").value.trim()||"own:"+Date.now(),T:document.getElementById("oT").value,h:document.getElementById("oh").value.trim(),km:+document.getElementById("ok").value||0,a:+document.getElementById("oa").value||0,ab:+document.getElementById("oab").value||0,own:1});sv();render()}
  }
  function open(h){
   const m=D(h);
-  $("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button>'+mapBox(h,"100%",210,13,"hero2",5)+
+  $("dlg").innerHTML='<button class="x" id="dx" aria-label="Schliessen">✕</button><div style="position:relative">'+mapBox(h,"100%",210,13,"hero2",5)+'<a href="'+swUrl(h)+'" target="_blank" rel="noopener" style="position:absolute;right:10px;bottom:10px;background:#fffd;color:#0a5b63;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none">🗺 Swisstopo gross ↗</a></div>'+(h.img?'<img src="https://wegwandern.ch/wp-content/uploads/'+esc(h.img)+'" alt="" referrerpolicy="no-referrer" style="width:100%;max-height:260px;object-fit:cover;display:block" onerror="this.remove()">':'')+
   '<div class="body"><h2>'+esc(h.t)+'</h2><div>'+tg(h.T)+(h.k?'<span class="tag">'+esc(h.k)+'</span>':'')+(h.d!=null?'<span class="tag km">'+h.d+' km von Wangen</span>':'')+'</div>'+
   '<div class="rows"><b>Dauer</b><span>'+fh(h.h)+'</span><b>Strecke</b><span>'+h.km+' km</span><b>Aufstieg</b><span>'+h.a+' m</span><b>Abstieg</b><span>'+h.ab+' m</span></div>'+
   (h.desc?'<p class="desc">'+esc(h.desc)+'</p>':'')+
