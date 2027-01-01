@@ -39,6 +39,22 @@
  const KF="events-wangen-favorten",KS="events-wangen-ortwahl",KLY="events-wangen-start-layout";
  const DEFFAV=[{n:"Solothurn",lat:47.2088,lon:7.5323},{n:"Langenthal",lat:47.2153,lon:7.7877},{n:"Bern",lat:46.948,lon:7.4474}];
  const favs=()=>{const f=ld(KF,null);return Array.isArray(f)&&f.length?f:DEFFAV.slice()};
+ const KPL={webcam:"events-wangen-ort-webcam",karten:"events-wangen-ort-karten"};
+ const placeFor=k=>{const v=localStorage.getItem(KPL[k]);if(!v)return curPlace();if(v[0]==="{"){try{const o=JSON.parse(v);if(o&&o.n&&isFinite(o.lat)&&isFinite(o.lon))return o}catch(e){}return curPlace()}const all=[WX.HOME].concat(favs());return all.find(p=>p.n===v)||curPlace()};
+ const placeSel=k=>'<div class="wlk" style="margin:0 0 8px"><button type="button" class="chip" id="po-btn">📍 Ort: '+esc(placeFor(k).n)+(localStorage.getItem(KPL[k])?"":" (wie Wetter)")+' ▾</button></div>';
+ const bindPlace=(ov,k)=>{const b=ov.querySelector("#po-btn");if(b)b.onclick=()=>{ov.remove();placeDialog(k)}};
+ function placeDialog(k){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
+  const cur=placeFor(k),own=!!localStorage.getItem(KPL[k]);
+  const set=v=>{if(v)localStorage.setItem(KPL[k],typeof v==="string"?v:JSON.stringify(v));else localStorage.removeItem(KPL[k]);ov.remove();render()};
+  const all=[WX.HOME].concat(favs()),row=(lbl,on,id)=>'<button type="button" class="chip'+(on?" on":"")+'" data-po="'+esc(id)+'" style="display:flex;width:100%;justify-content:flex-start;margin:0 0 6px;text-align:left">'+(on?"✓ ":"")+lbl+'</button>';
+  ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 4px">📍 Ort für '+(k==="webcam"?"die Webcam":"die Wetterkarten")+'</h3><p class="ss" style="margin:0 0 8px">Grundeinstellung: gleicher Ort wie beim Wetter. Du kannst hier einen anderen Ort wählen oder selbst einen suchen.</p>'
+   +row("Wie das Wetter ("+esc(curPlace().n)+")",!own,"")+all.map(p=>row((p===WX.HOME?"🏠 ":"")+esc(p.n),own&&p.n===cur.n,p.n)).join("")
+   +(own&&!all.some(p=>p.n===cur.n)?row(esc(cur.n),true,JSON.stringify(cur)):"")
+   +'<h4 style="margin:12px 0 6px">🔎 Anderen Ort suchen</h4><div style="display:flex;gap:6px"><input id="po-q" placeholder="z. B. Lugano, Peñíscola, Sydney" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="chip on" id="po-go">Suchen</button></div><div id="po-m" class="ss" style="min-height:18px;margin-top:4px"></div><div class="wlk"><button type="button" class="chip" id="po-x">Abbrechen</button></div></div>';
+  ov.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>set(b.dataset.po));
+  const go=async()=>{const q=ov.querySelector("#po-q").value.trim();if(!q)return;ov.querySelector("#po-m").textContent="Suche …";const g=await WX.geo(q);if(!g){ov.querySelector("#po-m").textContent="Ort «"+q+"» nicht gefunden.";return}set({n:g.n.split(",")[0],lat:g.lat,lon:g.lon})};
+  ov.querySelector("#po-go").onclick=go;ov.querySelector("#po-q").onkeydown=e=>{if(e.key==="Enter")go()};ov.querySelector("#po-x").onclick=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov)}
  const curPlace=()=>{const n=localStorage.getItem(KS);return favs().find(f=>f.n===n)||WX.HOME};
  const mapsFor=p=>({radar:["🌧️ Regenradar","rain",8,p.lat,p.lon],wind:["💨 Wind","wind",8,p.lat,p.lon],temp:["🌡️ Temperatur","temp",8,p.lat,p.lon],clouds:["☁️ Wolken","clouds",8,p.lat,p.lon],eu:["🇪🇺 Europa (Wind)","wind",4,49,10],eur:["🇪🇺 Europa (Regen)","rain",4,49,10]});
  // ---------- Anordnung (verschieben, Grösse, fixieren) – nur für diese Person auf diesem Gerät ----------
@@ -62,10 +78,10 @@
  const mapVis=MAPS=>{const weg=ld("events-wangen-karten-weg",[]),o=ld("events-wangen-karten-reihe",[]);return Object.keys(MAPS).filter(k=>!weg.includes(k)).sort((a,b)=>{const i=o.indexOf(a),j=o.indexOf(b);return (i<0?99:i)-(j<0?99:j)})};
  function mapDialog(MAPS,done,pl){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   const draw=()=>{const vk=mapVis(MAPS),weg=ld("events-wangen-karten-weg",[]);
-   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">🗺️ Wetterkarten</h3>'
+   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">🗺️ Wetterkarten</h3>'+placeSel("karten")
     +vk.map(k=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(k===mapKind?"▶ ":"")+esc(MAPS[k][0])+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(k)+'<button type="button" class="chip" data-use="'+k+'">anzeigen</button><button type="button" class="chip" data-rm="'+k+'">✕</button></span></div>').join("")
     +'<h4 style="margin:12px 0 4px">Weitere Karten (öffnen sich separat)</h4><div class="wlk" style="margin-top:0"><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.mbMap(pl.lat,pl.lon))+'">meteoblue ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.windyPage(pl.lat,pl.lon,8))+'">Windy gross ↗</a></div>'+(weg.length?'<div class="wlk"><button type="button" class="chip" id="mp-back">↺ Ausgeblendete zurückholen ('+weg.length+')</button></div>':'')+'<div class="wlk"><button type="button" class="chip on" id="mp-ok">Fertig</button></div></div>';
-   bindMv(ov,()=>mapVis(MAPS),ks=>{localStorage.setItem("events-wangen-karten-reihe",JSON.stringify(ks));draw()});
+   bindPlace(ov,"karten");bindMv(ov,()=>mapVis(MAPS),ks=>{localStorage.setItem("events-wangen-karten-reihe",JSON.stringify(ks));draw()});
    ov.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{mapKind=b.dataset.use;localStorage.setItem("events-wangen-karten-sel",mapKind);ov.remove();done()});
    ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{if(vk.length<2)return;localStorage.setItem("events-wangen-karten-weg",JSON.stringify(weg.concat(b.dataset.rm)));draw()});
    const bk=ov.querySelector("#mp-back");if(bk)bk.onclick=()=>{localStorage.removeItem("events-wangen-karten-weg");draw()};
@@ -143,14 +159,15 @@
  const gmEmbed=q=>"https://maps.google.com/maps?q="+encodeURIComponent(q)+"&z=15&output=embed";
 
  // ---------- Webcam-Fenster (gewählte Webcams werden gemerkt und sind sofort aktiv) ----------
- const CAMH=330,KW="events-wangen-webcams";
+ const CAMH=330,KW="events-wangen-webcams",KSTOP="events-wangen-webcam-stopp";
+ const camPlay=()=>localStorage.getItem(KSTOP)!=="1";
  const CAM0=[{id:"d-wangen",n:"Wangen an der Aare",u:"https://webcams.meteonews.net/webcams/standard/640x480/11370.jpg",o:"Wangen an der Aare"}];
  const camD=()=>{let d=ld(KW,null);if(!(d&&Array.isArray(d.list)))d={list:[],sel:{}};if(!d.seeded){d.list=CAM0.filter(c=>!d.list.some(x=>x.id===c.id)).concat(d.list);d.seeded=1;try{localStorage.setItem(KW,JSON.stringify(d))}catch(e){}}return d};
  const camS=d=>{try{localStorage.setItem(KW,JSON.stringify(d))}catch(e){}};
- const camSrc=u=>{u=String(u||"").trim();if(!/^https?:\/\//i.test(u))return null;let m;
+ const camSrc=(u,play)=>{if(play===undefined)play=true;u=String(u||"").trim();if(!/^https?:\/\//i.test(u))return null;let m;
   if(/\.(jpe?g|png|gif|webp)(\?|#|$)/i.test(u))return{t:"img",u};
-  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return{t:"if",u:"https://www.youtube.com/embed/"+m[1]+"?autoplay=1&mute=1"};
-  if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/)))return{t:"if",u:"https://webcams.windy.com/webcams/public/embed/player/"+m[1]+"/day"};
+  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return{t:"if",u:"https://www.youtube.com/embed/"+m[1]+"?autoplay="+(play?1:0)+"&mute=1"};
+  if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/)))return{t:"if",u:"https://webcams.windy.com/webcams/public/embed/player?webcamId="+m[1]+"&playerType=day&loop=1&autoPlay="+(play?1:0)+"&interactive=1&autoFullScreenOnOverlayPlay=0"};
   return{t:"if",u}};
  // Aus Link, geteiltem Text oder Einbettungs-Code (<iframe>/<img>) die Webcam-Adresse herausholen
  function camParse(t){t=String(t||"");let m,u="",l="",n="";
@@ -180,23 +197,24 @@
   ["London","Westminster Bridge","1508415589"],
   ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
+ const SEE=new Set(["1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773"]);
  const catGone=()=>camD().cgone||[];
- const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:"https://www.windy.com/webcams/"+c[2],o:pl.n,cat:c[2]}))};
- function camFor(pl){const d=camD(),own=d.list.filter(c=>!c.o||c.o===pl.n),mine=own.concat(catFor(pl).filter(c=>!own.some(x=>camSrc(x.u)&&camSrc(x.u).u===camSrc(c.u).u)));const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine[0]||null}}
+ const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:"https://www.windy.com/webcams/"+c[2],o:pl.n,cat:c[2],see:SEE.has(c[2])}))};
+ function camFor(pl){const d=camD(),own=d.list.filter(c=>!c.o||c.o===pl.n),mine=own.concat(catFor(pl).filter(c=>!own.some(x=>camSrc(x.u)&&camSrc(x.u).u===camSrc(c.u).u)));const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine.find(c=>c.see)||mine[0]||null}}
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
 const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
   if(!cur){el.innerHTML='<div class="wcempty" style="min-height:'+CAMH+'px"><div class="wce-i">📹</div><b>Noch keine Webcam für '+esc(pl.n)+'</b><p class="ss">Such dir eine passende Webcam aus den Vorschlägen oder füge eine eigene ein. Sie bleibt gespeichert und ist beim nächsten Mal gleich aktiv.</p><div class="wlk" style="justify-content:center"><button type="button" class="chip on" id="wc-s2">🔎 Webcam suchen</button><button type="button" class="chip" id="wc-add">＋ Eigene einfügen</button></div></div>';
    const s2=el.querySelector("#wc-s2");if(s2)s2.onclick=()=>findDialog(pl,()=>drawCam(el,pl,tr));
-   const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}  const s=camSrc(cur.u);
+   const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}  const play=camPlay(),s=camSrc(cur.u,play);
   const st=document.getElementById("wc-strip");if(st){st.innerHTML=mine.length>1?mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join(""):'<b class="wcn">'+esc(cur.n)+'</b>';WX.bindBand(document)}
-  el.innerHTML='<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box" title="Vollbild" aria-label="Vollbild">⛶</button></div>'
-   +'<div class="ss" style="margin-top:4px">'+(s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft live")+'</div>';
+  el.innerHTML='<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen; encrypted-media" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box" title="Vollbild" aria-label="Vollbild">⛶</button></div>'
+   +'<div class="ss" style="margin-top:4px">'+(!play?"⏸ angehalten – mit ▶ oben starten":s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft")+'</div>';
   const wbx=el.querySelector("#wc-box");if(wbx)wbx.insertAdjacentHTML("beforeend",'<a class="chip wfs wfo" target="_blank" rel="noopener" title="Webcam öffnen" aria-label="Webcam öffnen" href="'+esc(cur.l||cur.u)+'">↗</a>');
   setTimeout(eqCards,50);WX.bindFs(el);(document.getElementById("wc-strip")||el).querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
   // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
   clearInterval(window.__camT);const im=el.querySelector("#wc-box img");
-  if(im){const base=s.u;window.__camT=setInterval(()=>{if(!document.body.contains(im)){clearInterval(window.__camT);return}if(document.hidden)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=base+(base.includes("?")?"&":"?")+"t="+Date.now()},10000)}}
+  if(im&&play){const base=s.u;window.__camT=setInterval(()=>{if(!document.body.contains(im)){clearInterval(window.__camT);return}if(document.hidden)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=base+(base.includes("?")?"&":"?")+"t="+Date.now()},10000)}}
  // Webcam-Suche weltweit: sammelt alle Fundstellen-Links zu einem Ort
  function findDialog(pl,done){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 6px">🌍 Webcams weltweit suchen</h3><div style="display:flex;gap:6px"><input id="fd-q" placeholder="Ort suchen – leer lassen = alle Vorschläge" value="'+esc(pl.n)+'" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="chip on" id="fd-go">Suchen</button></div><div id="fd-r" style="margin-top:10px"></div><div class="wlk"><button type="button" class="chip" id="fd-x">Schliessen</button></div></div>';
@@ -234,13 +252,13 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
   ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);go()}
  function camDialog(pl,done,pre){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   const draw=()=>{const {d,mine,cur}=camFor(pl);
-   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">📹 Webcams – '+esc(pl.n)+'</h3>'
+   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">📹 Webcams – '+esc(pl.n)+'</h3>'+placeSel("webcam")
     +(mine.length?mine.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(cur&&c.id===cur.id?"▶ ":"")+esc(c.n)+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(c.id)+'<button type="button" class="chip" data-use="'+esc(c.id)+'">anzeigen</button><button type="button" class="chip" data-del="'+esc(c.id)+'">✕</button></span></div>').join(""):'<p class="ss">Noch keine Webcam gespeichert.</p>')
     +'<h4 style="margin:14px 0 6px">＋ Webcam hinzufügen</h4><label class="ss">Name</label><input id="wc-n" placeholder="z. B. Aare Brücke" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'
     +'<label class="ss" style="margin-top:6px;display:block">Webcam einfügen: Link, geteilter Text oder Einbettungs-Code (bei Skyline: Teilen → &lt;/&gt;)</label><textarea id="wc-u" rows="3" placeholder="Hier einfügen …" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'+esc(pre||"")+'</textarea><div class="wlk" style="margin-top:4px"><button type="button" class="chip" id="wc-p">📋 Aus Zwischenablage einfügen</button></div>'
     +'<label style="margin-top:8px;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" id="wc-a" style="width:auto;flex:none"> auch bei allen anderen Orten zeigen</label><div id="wc-m" class="ss" style="min-height:18px;margin-top:4px">Manche Webseiten erlauben kein Einbetten – dann bleibt das Feld leer, «Webcam öffnen ↗» funktioniert trotzdem.</div>'
     +'<div class="wlk"><button type="button" class="chip on" id="wc-ok">Speichern</button><button type="button" class="chip" id="wc-x">Fertig</button><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent("Webcam live "+pl.n)+'">🔎 Webcams suchen ↗</a><a class="chip" target="_blank" rel="noopener" href="https://www.windy.com/-Webcams-webcams?'+pl.lat.toFixed(3)+','+pl.lon.toFixed(3)+',10">Windy-Webcams ↗</a></div></div>';
-   bindMv(ov,()=>mine.map(c=>c.id),ids0=>{const dd=camD(),ids=ids0.filter(id=>dd.list.some(c=>c.id===id)),pos=dd.list.map((c,i)=>mine.some(m=>m.id===c.id)?i:-1).filter(i=>i>=0);ids.forEach((id,k)=>{dd.list[pos[k]]=dd.list.find(c=>c.id===id)});
+   bindPlace(ov,"webcam");bindMv(ov,()=>mine.map(c=>c.id),ids0=>{const dd=camD(),ids=ids0.filter(id=>dd.list.some(c=>c.id===id)),pos=dd.list.map((c,i)=>mine.some(m=>m.id===c.id)?i:-1).filter(i=>i>=0);ids.forEach((id,k)=>{dd.list[pos[k]]=dd.list.find(c=>c.id===id)});
     const seen=new Set();dd.list=dd.list.filter(c=>!seen.has(c.id)&&seen.add(c.id));camS(dd);draw()});
    ov.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.use;camS(dd);draw()});
    ov.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const dd=camD();if(/^c\d+$/.test(b.dataset.del)){dd.cgone=(dd.cgone||[]).concat(b.dataset.del.slice(1))}dd.list=dd.list.filter(c=>c.id!==b.dataset.del);Object.keys(dd.sel).forEach(k=>{if(dd.sel[k]===b.dataset.del)delete dd.sel[k]});camS(dd);draw()});
@@ -281,7 +299,7 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
  // ---------- Darstellung ----------
  function render(){
   const pa=ld(KP,null),pn=pa&&pa.n||"",ev=collect(),go=ev.filter(e=>(e.me&&e.me.p)||(e.pa&&e.pa.p)),wish=ev.filter(e=>!go.includes(e)),hk=hikeList(),tr=ld(KT,{});
-  const me=myName(),kf=ld("events-wangen-kino-w",[]),pl=curPlace(),MAPS=mapsFor(pl),fv=favs();
+  const me=myName(),kf=ld("events-wangen-kino-w",[]),pl=curPlace(),plK=placeFor("karten"),plW=placeFor("webcam"),MAPS=mapsFor(plK),fv=favs();
   const C=(id,inner,cls)=>!V(id)?"":'<div class="card'+(cls?" "+cls:"")+'" data-id="'+id+'"><div class="cin">'+inner+'</div></div>';
   const sec=(t,items,more)=>items.length?'<h4 class="sh">'+t+' <small>('+items.length+')</small></h4>'+items.join("")+(more||""):"";
   const chipF=(p,home)=>'<button type="button" class="chip fv'+(p.n===pl.n?" on":"")+'" data-p="'+esc(p.n)+'"><span class="fvn">'+(home?"🏠 ":"")+esc(p.n)+'</span> <span class="fvt" data-t="'+esc(p.n)+'"></span>'+(home?"":'<i class="fvx" data-x="'+esc(p.n)+'" title="Entfernen">✕</i>')+'</button>';
@@ -302,8 +320,8 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
    +(kf.length?'<h4 class="sh">🎬 Gemerkte Filme <small>('+kf.length+')</small></h4><div class="sf">'+kf.map(m=>'<a class="sfc" href="#kino">'+(m.p?'<img alt="" src="https://image.tmdb.org/t/p/w185'+esc(m.p)+'">':'<span>🎬</span>')+'<b>'+esc(m.t)+'</b></a>').join('')+'</div>':'')
    +(tr.ziel?'<h4 class="sh">✈️ Ferien</h4><div class="si"><div class="sd">✈️</div><div class="sm"><div class="st">'+esc(tr.ziel)+'</div><div class="ss">'+(tr.st?esc(fr(tr.st,tr.en)):"Reisedaten noch offen")+'</div></div></div>':"")
    +'<div class="wlk"><a class="chip" href="#anlaesse" data-v="plan">📅 Mein Plan</a><a class="chip" href="#anlaesse" data-v="wish">⭐ Merkliste</a><a class="chip" href="#anlaesse" data-v="all">🔍 Alle Anlässe</a><a class="chip" href="#wandern">🥾 Wanderungen</a><a class="chip" href="#ferien">✈️ Ferien</a></div>')
-  +C("karten",'<div class="wxh"><h2 class="pgh">🗺️ Wetterkarten</h2><span class="hic"><button type="button" class="chip" id="mp-set" title="Auswahl" aria-label="Auswahl">⚙️</button></span></div><div id="mp-strip" class="wcstrip row2" data-band="1"></div>'+'<div id="sw-map" data-fill="1"></div><div class="ss capl" id="mp-cap"></div>')
-  +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><span class="hic"><button type="button" class="chip" id="wc-find" title="Suchen &amp; Vorschläge" aria-label="Suchen und Vorschläge">🔎</button><button type="button" class="chip" id="wc-set" title="Auswahl" aria-label="Auswahl">⚙️</button></span></div><div id="wc-strip" class="wcstrip row2" data-band="1"></div><div id="sw-wc"></div>')
+  +C("karten",'<div class="wxh"><h2 class="pgh">🗺️ Wetterkarten</h2><span class="hic"><button type="button" class="chip" id="mp-pl" title="Ort für die Wetterkarten" aria-label="Ort wählen">📍</button><button type="button" class="chip" id="mp-set" title="Auswahl" aria-label="Auswahl">⚙️</button></span></div><div id="mp-strip" class="wcstrip row2" data-band="1"></div>'+'<div id="sw-map" data-fill="1"></div><div class="ss capl" id="mp-cap"></div>')
+  +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><span class="hic"><button type="button" class="chip" id="wc-pl" title="Ort für die Webcam" aria-label="Ort wählen">📍</button><button type="button" class="chip" id="wc-pp" title="Webcam anhalten / starten" aria-label="Webcam anhalten oder starten">⏸</button><button type="button" class="chip" id="wc-find" title="Suchen &amp; Vorschläge" aria-label="Suchen und Vorschläge">🔎</button><button type="button" class="chip" id="wc-set" title="Auswahl" aria-label="Auswahl">⚙️</button></span></div><div id="wc-strip" class="wcstrip row2" data-band="1"></div><div id="sw-wc"></div>')
   +(tr.ziel?C("fer",'<div id="sw-fer"></div>',"nest"):"")
   +C("teilen",'<h2 class="pgh">🤝 Mit '+esc(pn||"Daniela")+' teilen</h2><p class="ss" style="margin:0 0 8px">Jeder plant auf dem eigenen Gerät. Mit dem Link sieht die andere Person deine Merkliste, deinen Plan und die Wanderungen – und ihr seht hier beide alles.'+(pa?' Zuletzt von '+esc(pn)+' übernommen: '+new Date(pa.ts).toLocaleDateString("de-CH")+'.':'')+'</p>'
    +'<label>Mein Name</label><input id="sw-me" value="'+esc(me)+'" placeholder="z. B. Beat" style="max-width:240px"><div class="wlk"><button class="chip on" id="sw-share" type="button">🔗 Meinen Plan als Link senden</button>'+(pa?'<button class="chip" id="sw-del" type="button">✕ Plan von '+esc(pn)+' entfernen</button>':'')+'</div>')
@@ -332,14 +350,16 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
   root.querySelector("#sw-edit").onclick=()=>{editOn=!editOn;render()};
   const rs=root.querySelector("#sw-lrs");if(rs)rs.onclick=()=>{if(confirm("Anordnung auf Standard zurücksetzen?")){localStorage.removeItem(KLY);render()}};
   // Karte
-  const drawMap=()=>{const vk=mapVis(MAPS);if(!vk.includes(mapKind))mapKind=vk[0]||"radar";const m=MAPS[mapKind];const cp=root.querySelector("#mp-cap");if(cp)cp.textContent=m[0]+" · "+pl.n;
+  const drawMap=()=>{const vk=mapVis(MAPS);if(!vk.includes(mapKind))mapKind=vk[0]||"radar";const m=MAPS[mapKind];const cp=root.querySelector("#mp-cap");if(cp)cp.textContent=m[0]+" · "+plK.n;
    const ms=root.querySelector("#mp-strip");if(ms){ms.innerHTML=vk.map(k=>'<button type="button" class="chip'+(k===mapKind?" on":"")+'" data-mk="'+k+'">'+esc(MAPS[k][0])+'</button>').join("");ms.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{mapKind=b.dataset.mk;localStorage.setItem("events-wangen-karten-sel",mapKind);drawMap()});WX.bindBand(root)}
    const box=root.querySelector("#sw-map");if(!box)return;box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);const wm=box.querySelector(".wmap");if(wm)wm.insertAdjacentHTML("beforeend",'<a class="chip wfs wfo" target="_blank" rel="noopener" title="Gross öffnen" aria-label="Gross öffnen" href="'+esc(WX.windyPage(m[3],m[4],m[2]))+'">↗</a>');WX.bindFs(box);setTimeout(eqCards,50);const g=root.querySelector(".swg");if(g)applyLayout()};
-  drawMap();const mps=root.querySelector("#mp-set");if(mps)mps.onclick=()=>mapDialog(MAPS,()=>drawMap(),pl);
+  drawMap();const mps=root.querySelector("#mp-set");if(mps)mps.onclick=()=>mapDialog(MAPS,()=>drawMap(),plK);
   // Webcam
-  drawCam(root.querySelector("#sw-wc"),pl,tr);
-  const fb=root.querySelector("#wc-find");if(fb)fb.onclick=()=>findDialog(pl,()=>{drawCam(root.querySelector("#sw-wc"),pl,tr)});
-  const wcs=root.querySelector("#wc-set");if(wcs)wcs.onclick=()=>camDialog(pl,()=>{drawCam(root.querySelector("#sw-wc"),pl,tr)});
+  drawCam(root.querySelector("#sw-wc"),plW,tr);
+  const fb=root.querySelector("#wc-find");if(fb)fb.onclick=()=>findDialog(plW,()=>{drawCam(root.querySelector("#sw-wc"),plW,tr)});
+  const wpl=root.querySelector("#wc-pl");if(wpl)wpl.onclick=()=>placeDialog("webcam");const mpl=root.querySelector("#mp-pl");if(mpl)mpl.onclick=()=>placeDialog("karten");
+  const pp=root.querySelector("#wc-pp");if(pp){const upd=()=>{pp.textContent=camPlay()?"⏸":"▶"};upd();pp.onclick=()=>{localStorage.setItem(KSTOP,camPlay()?"1":"0");upd();drawCam(root.querySelector("#sw-wc"),plW,tr)}}
+  const wcs=root.querySelector("#wc-set");if(wcs)wcs.onclick=()=>camDialog(plW,()=>{drawCam(root.querySelector("#sw-wc"),plW,tr)});
   // Ferien
   if(tr.ziel)WX.ferien(root.querySelector("#sw-fer"),tr);
   // Bedienung
@@ -404,5 +424,5 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
  if(!root.hidden)render();
  // Vom Handy «Teilen» → Kompass: geteilte Webcam direkt übernehmen
  try{const q=new URLSearchParams(location.search),sh=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join(" ");
-  if(sh&&/https?:\/\//.test(sh)){history.replaceState(null,"",location.pathname+"#start");const open=()=>{const pn=localStorage.getItem(KS),all=[WX.HOME].concat(favs());const pl=all.find(x=>x.n===pn)||WX.HOME;camDialog(pl,()=>{if(!root.hidden)render()},sh)};setTimeout(open,700)}}catch(e){}
+  if(sh&&/https?:\/\//.test(sh)){history.replaceState(null,"",location.pathname+"#start");const open=()=>{const pl=placeFor("webcam");camDialog(pl,()=>{if(!root.hidden)render()},sh)};setTimeout(open,700)}}catch(e){}
 })();
