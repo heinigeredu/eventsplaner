@@ -28,7 +28,7 @@
  function init(){const h=document.querySelector("header .wrap"),t=h&&h.querySelector(".tools"),h1=h&&h.querySelector("h1");if(!h||!t||!h1||document.getElementById("setbtn"))return;
   const row=document.createElement("div");row.className="hrow";h1.parentNode.insertBefore(row,h1);row.appendChild(h1);
   const b=document.createElement("button");b.type="button";b.className="chip";b.id="setbtn";b.textContent="⚙️ Einstellungen";row.appendChild(b);
-  t.classList.add("setpanel");const ph=document.createElement("div");ph.className="sph";ph.textContent="⚙️ Einstellungen";t.insertBefore(ph,t.firstChild);
+  t.classList.add("setpanel");const rl=document.createElement("button");rl.type="button";rl.className="chip";rl.id="reloadapp";rl.textContent="🔄 App neu laden (aktuelle Version)";rl.onclick=async()=>{try{const rg=await navigator.serviceWorker.getRegistrations();await Promise.all(rg.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+"?neu="+Date.now()+location.hash)};t.appendChild(rl);const vr=document.createElement("div");vr.className="ss";vr.style.cssText="font-size:12px;opacity:.7;text-align:center";vr.textContent="Version "+"2027-01-01 · Webcam-Live + iPhone-Vollbild";t.appendChild(vr);const ph=document.createElement("div");ph.className="sph";ph.textContent="⚙️ Einstellungen";t.insertBefore(ph,t.firstChild);
   const bk=document.createElement("div");bk.id="setback";document.body.appendChild(bk);
   const close=()=>{t.classList.remove("open");bk.classList.remove("open")};
   b.onclick=()=>{const o=!t.classList.contains("open");t.classList.toggle("open",o);bk.classList.toggle("open",o)};bk.onclick=close;
