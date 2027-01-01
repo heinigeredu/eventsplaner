@@ -195,13 +195,13 @@
   ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
   ["Zermatt","Gornergrat","1653991636"],
   ["Peñíscola","Hotel Papa Luna – Playa Norte (live)","sky5406"],
-  ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Peñíscola – Castell & Playa Norte (Tourismus)","cvPenyiscola"],["Peñíscola","Vinaròs – Meer (Tourismus)","cvVinaros"],["Peñíscola","Sant Mateu – Plaça Major (Tourismus)","cvSantMateu"],["Peñíscola","Alcossebre – Hafen (Tourismus)","cvAlcossebre"],["Peñíscola","Playa Norte – Castell del Papa Luna","1629234914"],["Peñíscola","Peñíscola – Stadt & Meer","1206064909"],
+  ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Peñíscola – Castell & Playa Norte (Tourismus)","cvPenyiscola"],["Peñíscola","Vinaròs – Meer (Tourismus)","cvVinaros"],["Peñíscola","Sant Mateu – Plaça Major (Tourismus)","cvSantMateu"],["Peñíscola","Alcossebre – Hafen (Tourismus)","cvAlcossebre"],
   ["Paris","Eiffelturm (Chaillot)","1706619137"],
   ["Venedig","Canal Grande – San Marco","1576781099"],
   ["London","Westminster Bridge","1508415589"],
   ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
- const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","1629234914","1206064909","cvPenyiscola","cvVinaros","cvSantMateu","cvAlcossebre"]);
+ const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","cvPenyiscola","cvVinaros","cvSantMateu","cvAlcossebre"]);
  const catGone=()=>camD().cgone||[];
  const SKY={"sky5406":["https://www.servigroup.com/es/hotel-papa-luna-peniscola/webcam-peniscola/"]};
  const CV={"cvPenyiscola":"es/castello-castellon/peniscola-peniscola/webcams/peniscola-1","cvVinaros":"es/castello-castellon/vinaros/webcams/vinaros-2","cvSantMateu":"es/castello-castellon/sant-mateu/webcams/sant-mateu-1","cvAlcossebre":"es/castello-castellon/alcala-de-xivert-alcossebre/webcams/alcala-de-xivert-alcossebre-1"};
