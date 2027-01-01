@@ -1,9 +1,9 @@
 // Bereiche der App: Anlässe · Wanderungen · Ferien (jede Seite mit eigener Adresse #anlaesse #wandern #ferien)
 (function(){
- const K="events-wangen-pagenames",P=[["anlaesse","🎉","Anlässe"],["wandern","🥾","Wanderungen"],["ferien","✈️","Ferien"]];
- const INTRO={anlaesse:"Anlässe im Umkreis von Wangen an der Aare – ohne Doppelte, filterbar nach Zeit und Distanz.",wandern:"Wanderungen im Umkreis von Wangen an der Aare – suchen, merken, planen und gemacht abhaken.",ferien:"Ferien planen: Anbieter vergleichen, Reisedaten wählen und den Endpreis berechnen."};
+ const K="events-wangen-pagenames",P=[["start","🏠","Start"],["anlaesse","🎉","Anlässe"],["wandern","🥾","Wanderungen"],["ferien","✈️","Ferien"]];
+ const INTRO={start:"Wetter, Pläne und Ausflüge für Wangen an der Aare – alles, was wir ausgewählt haben, auf einen Blick.",anlaesse:"Anlässe im Umkreis von Wangen an der Aare – ohne Doppelte, filterbar nach Zeit und Distanz.",wandern:"Wanderungen im Umkreis von Wangen an der Aare – suchen, merken, planen und gemacht abhaken.",ferien:"Ferien planen: Anbieter vergleichen, Reisedaten wählen und den Endpreis berechnen."};
  let N={};try{N=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
- const nav=document.getElementById("mainnav");let cur="anlaesse";
+ const nav=document.getElementById("mainnav");let cur="start";
  const nm=p=>N[p[0]]||p[2];
  function draw(){
   nav.innerHTML=P.map(p=>'<a href="#'+p[0]+'" class="'+(p[0]===cur?"on":"")+'" data-p="'+p[0]+'"><span>'+p[1]+'</span> <b class="pn">'+esc(nm(p))+'</b>'+(p[0]===cur?'<i class="ed" title="Name dieser Seite ändern">✎</i>':'')+'</a>').join("");
@@ -18,7 +18,7 @@
   i.onblur=done;i.onkeydown=e=>{if(e.key==="Enter")i.blur();if(e.key==="Escape"){i.value=nm(p);i.blur()}};
  }
  function show(){
-  const h=(location.hash||"#anlaesse").slice(1);cur=P.some(p=>p[0]===h)?h:"anlaesse";
+  const h=(location.hash||"#start").slice(1);cur=P.some(p=>p[0]===h)?h:"start";
   P.forEach(p=>{const el=document.getElementById("pg-"+p[0]);if(el)el.hidden=p[0]!==cur});
   const intro=document.querySelector("header p");if(intro)intro.textContent=INTRO[cur];
   draw();window.scrollTo(0,0);

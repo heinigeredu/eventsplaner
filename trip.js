@@ -27,7 +27,7 @@
  const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
  let S={ziel:"",region:"",favR:[],tab:"plan",mode:"sasa",start:"",kw:"",jahr:new Date().getFullYear()+ (new Date().getMonth()>8?1:0),tage:8,end:"",ad:2,ch:0,ages:[],rooms:1,tol:1,offers:[],cur:{},ferien:[],win:null,startOffen:false,tageOffen:false,tmin:"",tmax:""};
  try{Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
- const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+ const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S));const d=dates();localStorage.setItem("events-wangen-trip-sel",JSON.stringify({ziel:S.ziel||"",st:d.st||"",en:d.en||""}))}catch(e){}};
  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
  const wd=s=>new Date(s+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -140,10 +140,11 @@
     const u=p.id==="booking"?"https://www.booking.com/searchresults.de.html?ss="+encodeURIComponent(term)+(dt.st?"&checkin="+dt.st+"&checkout="+dt.en:"")+"&group_adults="+(+S.ad||1)+"&no_rooms="+(+S.rooms||1)+"&group_children="+(+S.ch||0):"https://www.google.com/search?q="+encodeURIComponent("site:"+dom+" "+term+" "+mon);
     return '<a class="mkb" style="text-decoration:none;text-align:center;margin:0" href="'+esc(u)+'" target="_blank" rel="noopener">'+p.ico+' '+esc(p.n)+' ↗</a>'}).join("")+'</div><p class="note" style="margin:8px 0 0">Booking öffnet die Suche mit deinen Daten. Bei den anderen Anbietern zeigt die Suche deren Reisen zu diesem Ziel und Zeitraum. Aktuelle Preise findest du dort.</p></div>'}
   return h+'</details>'}
- function render(){
+ function render(){render0();if(S.tab==="plan"){const e=document.getElementById("wxf");if(e&&window.WX)WX.ferien(e,S)}}
+ function render0(){
   if(S.tab!=="plan")return renderList();
   const dt=dates(),kw=dt.st?kwOf(dt.st):null;
-  root.innerHTML='<div class="pg"><h2 class="pgh"><span class="pgname"></span></h2>'+tabsH()+
+  root.innerHTML='<div class="pg"><h2 class="pgh"><span class="pgname"></span></h2>'+tabsH()+'<div id="wxf"></div>'+
   '<div class="card"><b>1 · Reise</b><div class="g2" style="margin-top:10px"><div style="grid-column:1/-1"><label>Reiseziel</label><div style="position:relative"><input id="tz" type="text" autocomplete="off" placeholder="z.B. Rimini, Paris, Mallorca" value="'+esc(S.ziel)+'"><div id="tzs" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;max-height:300px;overflow:auto"></div></div><div id="tzh" class="note" style="margin-top:4px">Tippe einen Ort ein (auch ungenau). Die Vorschläge zeigen das Land dazu.</div></div>'+
   '<div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:10px;border-radius:12px;background:var(--bg)"><div style="width:130px"><label>📅 Kalenderwoche</label><input id="tkw0" type="number" min="1" max="53" value="'+esc(S.kw||(dt.st?kwOf(dt.st)[0]:""))+'" placeholder="z.B. 28"></div><div style="width:100px"><label>Jahr</label><input id="tjy0" type="number" value="'+esc(S.jahr)+'"></div><div style="width:190px"><label>Angebote auch ± Wochen</label><select id="ttol">'+[0,1,2,3].map(n=>'<option value="'+n+'"'+((S.tol==null?1:+S.tol)===n?" selected":"")+'>'+(n?"± "+n+(n===1?" Woche":" Wochen"):"genau diese Woche")+'</option>').join("")+'</select></div></div>'+
   '<div style="grid-column:1/-1"><label>Oder Reisezeit anders wählen</label><div class="seg">'+[["kw","Kalenderwoche"],["sasa","Sa – Sa"],["soso","So – So"],["frei","Frei wählen"]].map(m=>'<button class="chip'+(S.mode===m[0]?" on":"")+'" data-m="'+m[0]+'">'+m[1]+'</button>').join("")+'</div></div>'+
@@ -206,7 +207,7 @@
    inp.addEventListener("input",e=>{S.ziel=e.target.value;sv();const a=root.querySelector('.prov a:not(.cp)');if(a)a.href=bookingUrl();clearTimeout(tm);const q=e.target.value.trim();if(q.length<3){hide();return}tm=setTimeout(()=>look(q),300)});
    inp.addEventListener("blur",()=>setTimeout(hide,150));inp.addEventListener("focus",()=>{if(inp.value.trim().length>=3)look(inp.value.trim())})})();
   {const g0=id=>document.getElementById(id),kwset=()=>{const k=+g0("tkw0").value;if(!k)return;S.kw=k;S.jahr=+g0("tjy0").value||S.jahr;S.mode="kw";S.tage=7;sv();render()};if(g0("tkw0")){g0("tkw0").onchange=kwset;g0("tjy0").onchange=kwset;g0("ttol").onchange=e=>{S.tol=+e.target.value;sv();upd()}}}
-  on("tz",e=>{S.ziel=e.target.value;sv();const a=root.querySelector('.prov a:not(.cp)');if(a)a.href=bookingUrl()});
+  on("tz",e=>{S.ziel=e.target.value;sv();clearTimeout(window.__wxt);window.__wxt=setTimeout(()=>{if(window.WX)WX.ferien(document.getElementById("wxf"),S)},900);const a=root.querySelector('.prov a:not(.cp)');if(a)a.href=bookingUrl()});
   root.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const d=dates();if(d.st)S.start=d.st;S.mode=b.dataset.m;if(S.mode==="sasa"||S.mode==="soso")S.tage=8;if(S.mode==="kw"){S.tage=7;if(!S.kw&&d.st)S.kw=kwOf(d.st)[0]}sv();render()});
   on("tkw",e=>{S.kw=e.target.value;sv();upd()});on("tjy",e=>{S.jahr=e.target.value;sv();upd()});
   const st=g("tst");if(st)st.onchange=e=>{S.start=e.target.value;sv();render()};
