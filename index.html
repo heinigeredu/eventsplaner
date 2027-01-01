@@ -159,6 +159,7 @@ summary{cursor:pointer;font-weight:600}
 .add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 button.primary{background:var(--aare);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
 </style>
+<link rel="stylesheet" href="mobil.css">
 </head>
 <body>
 <header><div class="wrap">
@@ -668,7 +669,7 @@ function renderCal(base){
  $("cal").querySelectorAll(".cd").forEach(b=>b.onclick=()=>setDay(b.dataset.d));
 }
 $("sources").innerHTML=Object.values(SRC).map(s=>'<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a></li>').join("")
- +'<li><a href="https://www.murtentourismus.ch" target="_blank" rel="noopener">Murten Tourismus</a></li><li><a href="https://www.bielbienne.com" target="_blank" rel="noopener">Biel/Bienne Tourismus</a></li><li><a href="https://www.bern.com" target="_blank" rel="noopener">Bern Welcome</a></li><li><a href="https://www.solothurn-city.ch" target="_blank" rel="noopener">Region Solothurn Tourismus</a></li>';
+ +'<li><a href="https://www.regionmurtensee.ch/" target="_blank" rel="noopener">Murten Tourismus</a></li><li><a href="https://www.bielbienne.com" target="_blank" rel="noopener">Biel/Bienne Tourismus</a></li><li><a href="https://www.bern.com" target="_blank" rel="noopener">Bern Welcome</a></li><li><a href="https://www.solothurn-city.ch" target="_blank" rel="noopener">Region Solothurn Tourismus</a></li>';
 $("a-go").onclick=()=>{
  const t=$("a-title").value.trim(),d=$("a-d1").value;
  if(!t||!d){$("a-msg").textContent="Titel und Datum sind nötig.";return}
@@ -688,6 +689,7 @@ $("artq").addEventListener("input",e=>{artQ=e.target.value;render()});
  set(L.some(x=>x[0]===cur)?cur:"see");$("skin").onclick=()=>set(L[(L.findIndex(x=>x[0]===cur)+1)%L.length][0])})();
 </script>
 <script src="reisen-data.js"></script>
+<script src="geraet.js"></script>
 <script src="wetter.js"></script>
 <script src="start.js"></script>
 <script src="kino-data.js"></script>
