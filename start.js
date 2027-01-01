@@ -134,6 +134,16 @@
   if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return{t:"if",u:"https://www.youtube.com/embed/"+m[1]+"?autoplay=1&mute=1"};
   if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/)))return{t:"if",u:"https://webcams.windy.com/webcams/public/embed/player/"+m[1]+"/day"};
   return{t:"if",u}};
+ // Aus Link, geteiltem Text oder Einbettungs-Code (<iframe>/<img>) die Webcam-Adresse herausholen
+ function camParse(t){t=String(t||"");let m,u="",l="",n="";
+  if((m=t.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i)))u=m[1];
+  else if((m=t.match(/<img[^>]*\ssrc=["']([^"']+)["']/i))){u=m[1];const a=t.match(/<a[^>]*\shref=["']([^"']+)["']/i);if(a)l=a[1]}
+  if(!u&&(m=t.match(/https?:\/\/[^\s"'<>]+/)))u=m[0];
+  if(u.startsWith("//"))u="https:"+u;
+  if((m=t.match(/\stitle=["']([^"']+)["']/i))||(m=t.match(/\salt=["']([^"']+)["']/i)))n=m[1];
+  if(!n){const x=t.replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g," ").trim();if(x&&x.length<70)n=x}
+  if(!n&&u){try{n=new URL(u).hostname.replace(/^www\./,"")}catch(e){}}
+  return{u:u.replace(/&amp;/g,"&"),l,n}}
  function camFor(pl){const d=camD(),mine=d.list.filter(c=>!c.o||c.o===pl.n);const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine[0]||null}}
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
@@ -142,20 +152,23 @@
   const s=camSrc(cur.u);
   el.innerHTML=(mine.length>1?'<div class="seg wcs">'+mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join("")+'</div>':'<div class="ss" style="margin:0 0 4px"><b>'+esc(cur.n)+'</b></div>')
    +'<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box">⛶ Vollbild</button></div>'
-   +'<div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(cur.u)+'">Webcam öffnen ↗</a></div>';
+   +'<div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">Webcam öffnen ↗</a></div>';
   WX.bindFs(el);el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})}
- function camDialog(pl,done){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
+ function camDialog(pl,done,pre){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   const draw=()=>{const {d,mine,cur}=camFor(pl);
    ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">📹 Webcams – '+esc(pl.n)+'</h3>'
     +(mine.length?mine.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(cur&&c.id===cur.id?"▶ ":"")+esc(c.n)+'</b><span style="display:flex;gap:6px"><button type="button" class="chip" data-use="'+esc(c.id)+'">anzeigen</button><button type="button" class="chip" data-del="'+esc(c.id)+'">✕</button></span></div>').join(""):'<p class="ss">Noch keine Webcam gespeichert.</p>')
     +'<h4 style="margin:14px 0 6px">＋ Webcam hinzufügen</h4><label class="ss">Name</label><input id="wc-n" placeholder="z. B. Aare Brücke" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'
-    +'<label class="ss" style="margin-top:6px;display:block">Link der Webcam (Seite, YouTube-Livestream, Windy-Webcam oder Bild-Adresse)</label><input id="wc-u" placeholder="https://…" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'
+    +'<label class="ss" style="margin-top:6px;display:block">Webcam einfügen: Link, geteilter Text oder Einbettungs-Code (bei Skyline: Teilen → &lt;/&gt;)</label><textarea id="wc-u" rows="3" placeholder="Hier einfügen …" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'+esc(pre||"")+'</textarea><div class="wlk" style="margin-top:4px"><button type="button" class="chip" id="wc-p">📋 Aus Zwischenablage einfügen</button></div>'
     +'<label class="ss" style="margin-top:6px;display:block"><input type="checkbox" id="wc-a"> auch bei allen anderen Orten zeigen</label><div id="wc-m" class="ss" style="min-height:18px;margin-top:4px">Manche Webseiten erlauben kein Einbetten – dann bleibt das Feld leer, «Webcam öffnen ↗» funktioniert trotzdem.</div>'
     +'<div class="wlk"><button type="button" class="chip on" id="wc-ok">Speichern</button><button type="button" class="chip" id="wc-x">Fertig</button><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent("Webcam live "+pl.n)+'">🔎 Webcams suchen ↗</a></div></div>';
    ov.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.use;camS(dd);draw()});
    ov.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const dd=camD();dd.list=dd.list.filter(c=>c.id!==b.dataset.del);Object.keys(dd.sel).forEach(k=>{if(dd.sel[k]===b.dataset.del)delete dd.sel[k]});camS(dd);draw()});
-   ov.querySelector("#wc-ok").onclick=()=>{const n=ov.querySelector("#wc-n").value.trim(),u=ov.querySelector("#wc-u").value.trim();if(!n||!camSrc(u)){ov.querySelector("#wc-m").textContent="Bitte Name und einen Link mit https:// eingeben.";return}
-    const dd=camD(),id="w"+Date.now().toString(36);dd.list.push({id,n,u,o:ov.querySelector("#wc-a").checked?"":pl.n});dd.sel[pl.n]=id;camS(dd);draw()};
+   ov.querySelector("#wc-ok").onclick=()=>{const p=camParse(ov.querySelector("#wc-u").value),n=ov.querySelector("#wc-n").value.trim()||p.n,u=p.u;if(!n||!camSrc(u)){ov.querySelector("#wc-m").textContent="Ich finde darin keinen Link – bitte Link oder Einbettungs-Code einfügen.";return}
+    const dd=camD(),id="w"+Date.now().toString(36);dd.list.push({id,n,u,l:p.l,o:ov.querySelector("#wc-a").checked?"":pl.n});dd.sel[pl.n]=id;camS(dd);draw()};
+   const pb=ov.querySelector("#wc-p");if(pb)pb.onclick=async()=>{try{const t=await navigator.clipboard.readText();ov.querySelector("#wc-u").value=t;const p=camParse(t);if(p.n&&!ov.querySelector("#wc-n").value)ov.querySelector("#wc-n").value=p.n;ov.querySelector("#wc-m").textContent=p.u?"Gefunden: "+p.u.slice(0,60):"Kein Link im Text."}catch(e){ov.querySelector("#wc-m").textContent="Einfügen nicht erlaubt – Feld lange drücken und «Einfügen» wählen."}};
+   const ta=ov.querySelector("#wc-u");if(ta)ta.oninput=()=>{const p=camParse(ta.value);if(p.u&&!ov.querySelector("#wc-n").value)ov.querySelector("#wc-n").value=p.n};
+   if(pre&&ta){const p=camParse(pre);const nn=ov.querySelector("#wc-n");if(nn&&!nn.value)nn.value=p.n||""}
    ov.querySelector("#wc-x").onclick=()=>{ov.remove();done()}};
   ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);draw()}
  function drawSalsa(el){if(!el)return;const S=window.SALSA;
@@ -295,4 +308,7 @@
  importHash().then(()=>{});
  window.addEventListener("seite",e=>{if(e.detail==="start")render()});
  if(!root.hidden)render();
+ // Vom Handy «Teilen» → Kompass: geteilte Webcam direkt übernehmen
+ try{const q=new URLSearchParams(location.search),sh=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join(" ");
+  if(sh&&/https?:\/\//.test(sh)){history.replaceState(null,"",location.pathname+"#start");const open=()=>{const pn=localStorage.getItem(KS),all=[WX.HOME].concat(favs());const pl=all.find(x=>x.n===pn)||WX.HOME;camDialog(pl,()=>{if(!root.hidden)render()},sh)};setTimeout(open,700)}}catch(e){}
 })();
