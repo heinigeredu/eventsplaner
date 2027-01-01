@@ -184,18 +184,16 @@
  function drawSalsa(el){if(!el)return;const S=window.SALSA;
   if(!S){el.innerHTML='<p class="ss">Keine Salsa-Daten geladen.</p>';return}
   const dl=salDayList(),days=dl.map(x=>x[0]).filter(d=>!salOff.has(d)),act=salCities(),all=Array.from(new Set(S.T.map(t=>t[1]))).sort(),gone=ld("events-wangen-salsa-weg",[]),shown=salOrder(Array.from(new Set(SAL_DEF.concat(act))).filter(c=>!gone.includes(c)));
-  const evs=salEvents(days,act),last=S.L.map(s=>s.slice(0,6)).sort().pop(),lastTxt=last?last.slice(4,6)+"."+last.slice(2,4)+".20"+last.slice(0,2):"";
+  const evs=salEvents(days,shown),last=S.L.map(s=>s.slice(0,6)).sort().pop(),lastTxt=last?last.slice(4,6)+"."+last.slice(2,4)+".20"+last.slice(0,2):"";
   if(!evs.find(e=>e.s===salSel))salSel=evs[0]?evs[0].s:null;const sel=evs.find(e=>e.s===salSel);
   const wdn=["So","Mo","Di","Mi","Do","Fr","Sa"],fd=d=>{const x=new Date(d+"T12:00");return wdn[x.getDay()]+" "+x.getDate()+"."+(x.getMonth()+1)+"."};
-  const mapQ=sel?gq(sel):("Salsa "+(act[0]||"Bern")),byDay={};evs.forEach(e=>(byDay[e.d]=byDay[e.d]||[]).push(e));
+  const mapQ=sel?gq(sel):("Salsa "+(shown[0]||"Bern")),byDay={};evs.forEach(e=>(byDay[e.d]=byDay[e.d]||[]).push(e));
   el.innerHTML='<div class="seg">'+dl.map(x=>'<button type="button" class="chip'+(salOff.has(x[0])?"":" on")+'" data-d="'+x[0]+'">'+(x[1]==="Heute"?"Heute · ":"")+fd(x[0])+'</button>').join("")+'</div>'
-   +'<div class="seg" style="margin-top:6px">'+shown.map(c=>'<button type="button" class="chip'+(act.includes(c)?" on":"")+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("")
-   +'<button type="button" class="chip" id="sal-orte">＋ Ort / ✕</button></div>'
+   +'<div class="seg" style="margin-top:6px">'+'<button type="button" class="chip" id="sal-orte">＋ Ort / ✕</button></div>'
    +'<div class="salg"><div class="sall">'+(evs.length?Object.keys(byDay).map(d=>'<h4 class="sh">'+fd(d)+' <small>('+byDay[d].length+')</small></h4>'+byDay[d].map(e=>'<div class="sev'+(e.s===salSel?" on":"")+'" data-s="'+e.s+'">'+(e.img?'<img loading="lazy" alt="" src="'+esc(e.img)+'" onerror="this.style.display=\'none\'">':'<span class="sei">💃</span>')+'<div class="sm"><div class="st">'+esc(e.title)+'</div><div class="ss">'+(e.tm?esc(e.tm)+" Uhr · ":"Zeit offen · ")+esc(e.city)+(e.p?" · "+esc(e.p):"")+'</div>'+(e.a?'<div class="ss">'+esc(e.a)+'</div>':'')+'<div class="wlk" style="margin-top:4px"><button type="button" class="chip" data-m="'+e.s+'">📍 Karte</button><a class="chip" target="_blank" rel="noopener" href="'+esc(e.u)+'">salsa.ch ↗</a></div></div></div>').join("")).join(""):'<p class="ss">Für diese Tage und Orte sind keine Salsa-Anlässe eingetragen.</p>')
    +'<p class="ss" style="margin-top:8px">Quelle: salsa.ch Agenda, Daten bis '+esc(lastTxt)+'.</p></div>'
    +'<div class="salm"><iframe id="sal-map" title="Google Karte" loading="lazy" src="'+esc(gmEmbed(mapQ))+'"></iframe><div class="wlk"><a class="chip" id="sal-open" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ)+'">Google Maps ↗</a><a class="chip" id="sal-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapQ)+'">🧭 Route hierher</a></div><div class="ss" id="sal-cap">'+(sel?esc(sel.title):"")+'</div></div></div>';
   el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const d=b.dataset.d;salOff.has(d)?salOff.delete(d):salOff.add(d);drawSalsa(el)});
-  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c,a=salCities();localStorage.setItem(KSC,JSON.stringify(a.includes(c)?a.filter(x=>x!==c):a.concat(c)));drawSalsa(el)});
   el.querySelector("#sal-orte").onclick=()=>{const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
    const draw=()=>{const g=ld("events-wangen-salsa-weg",[]),sh=salOrder(Array.from(new Set(SAL_DEF.concat(salCities()))).filter(c=>!g.includes(c))),rest=all.filter(c=>!sh.includes(c));
     ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">💃 Salsa-Orte verwalten</h3>'
