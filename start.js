@@ -192,7 +192,7 @@
    +'<div class="seg" style="margin-top:6px">'+'<button type="button" class="chip" id="sal-orte">＋ Ort / ✕</button></div>'
    +'<div class="salg"><div class="sall">'+(evs.length?Object.keys(byDay).map(d=>'<h4 class="sh">'+fd(d)+' <small>('+byDay[d].length+')</small></h4>'+byDay[d].map(e=>'<div class="sev'+(e.s===salSel?" on":"")+'" data-s="'+e.s+'">'+(e.img?'<img loading="lazy" alt="" src="'+esc(e.img)+'" onerror="this.style.display=\'none\'">':'<span class="sei">💃</span>')+'<div class="sm"><div class="st">'+esc(e.title)+'</div><div class="ss">'+(e.tm?esc(e.tm)+" Uhr · ":"Zeit offen · ")+esc(e.city)+(e.p?" · "+esc(e.p):"")+'</div>'+(e.a?'<div class="ss">'+esc(e.a)+'</div>':'')+'<div class="wlk" style="margin-top:4px"><button type="button" class="chip" data-m="'+e.s+'">📍 Karte</button><a class="chip" target="_blank" rel="noopener" href="'+esc(e.u)+'">salsa.ch ↗</a></div></div></div>').join("")).join(""):'<p class="ss">Für diese Tage und Orte sind keine Salsa-Anlässe eingetragen.</p>')
    +'<p class="ss" style="margin-top:8px">Quelle: salsa.ch Agenda, Daten bis '+esc(lastTxt)+'.</p></div>'
-   +'<div class="salm"><iframe id="sal-map" title="Google Karte" loading="lazy" src="'+esc(gmEmbed(mapQ))+'"></iframe><div class="wlk"><a class="chip" id="sal-open" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ)+'">Google Maps ↗</a><a class="chip" id="sal-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapQ)+'">🧭 Route hierher</a></div><div class="ss" id="sal-cap">'+(sel?esc(sel.title):"")+'</div></div></div>';
+   +'<div class="salm"><div class="wmap" id="sal-mapbox"><iframe id="sal-map" title="Google Karte" loading="lazy" allowfullscreen src="'+esc(gmEmbed(mapQ))+'"></iframe><button type="button" class="chip wfs wfs-t" data-fs="sal-mapbox">⛶ Vollbild</button></div><div class="wlk"><a class="chip" id="sal-open" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQ)+'">Google Maps ↗</a><a class="chip" id="sal-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapQ)+'">🧭 Route hierher</a></div><div class="ss" id="sal-cap">'+(sel?esc(sel.title):"")+'</div></div></div>';
   el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const d=b.dataset.d;salOff.has(d)?salOff.delete(d):salOff.add(d);drawSalsa(el)});
   el.querySelector("#sal-orte").onclick=()=>{const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
    const draw=()=>{const g=ld("events-wangen-salsa-weg",[]),sh=salOrder(Array.from(new Set(SAL_DEF.concat(salCities()))).filter(c=>!g.includes(c))),rest=all.filter(c=>!sh.includes(c));
@@ -205,6 +205,7 @@
     ov.querySelector("#so-add").onclick=()=>{const v=ov.querySelector("#so-n").value;if(!v)return;localStorage.setItem("events-wangen-salsa-weg",JSON.stringify(g.filter(x=>x!==v)));localStorage.setItem(KSC,JSON.stringify(salCities().concat(v)));draw()};
     ov.querySelector("#so-ok").onclick=()=>{ov.remove();drawSalsa(el)}};
    ov.onclick=e=>{if(e.target===ov){ov.remove();drawSalsa(el)}};document.body.appendChild(ov);draw()};
+  WX.bindFs(el);
   const setMap=s=>{const e=evs.find(x=>x.s===s);if(!e)return;salSel=s;const q=gq(e);el.querySelector("#sal-map").src=gmEmbed(q);el.querySelector("#sal-open").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);el.querySelector("#sal-route").href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(q);el.querySelector("#sal-cap").textContent=e.title;el.querySelectorAll(".sev").forEach(x=>x.classList.toggle("on",x.dataset.s===s))};
   el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>setMap(b.dataset.m))}
  // ---------- Darstellung ----------
@@ -288,6 +289,7 @@
  html[data-skin=nacht] .st a{color:#7cc7ff}
  .wxh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.wxh .pgh{margin:0}.wxt .chip{padding:5px 12px}.wcm iframe{width:100%;border:0;display:block}.wcs{margin-bottom:6px}.wxl2{margin-top:4px}
  .mvb{padding:4px 9px!important;min-width:0;font-size:13px}
+ .wfs-t{top:8px!important;bottom:auto!important;right:8px}
  .salg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.sall{flex:1 1 340px;min-width:0}.salm{flex:1 1 300px;min-width:0;position:sticky;top:8px;align-self:flex-start}
  .salm iframe{width:100%;height:340px;border:0;border-radius:12px;background:var(--bg);display:block}
  .sev{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)}.sev.on{border-color:var(--aare);box-shadow:0 0 0 2px #0e7c8633}
