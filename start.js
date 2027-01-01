@@ -186,9 +186,9 @@
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
 const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
-  if(!cur){el.innerHTML='<p class="ss" style="margin:4px 0 8px">Noch keine Webcam für '+esc(pl.n)+'. Such dir eine aus, kopiere ihren Link und füge sie unter «⚙️ Auswahl» ein – sie bleibt gespeichert und ist beim nächsten Mal gleich aktiv.</p><div class="wlk"><button type="button" class="chip on" id="wc-add">＋ Webcam hinzufügen</button><a class="chip" target="_blank" rel="noopener" href="'+esc(q(pl.n))+'">🔎 Webcam '+esc(pl.n)+' suchen ↗</a><a class="chip" target="_blank" rel="noopener" href="https://www.windy.com/-Webcams-webcams?'+pl.lat.toFixed(3)+','+pl.lon.toFixed(3)+',10">Windy-Webcams ↗</a></div>';
-   const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}
-  const s=camSrc(cur.u);
+  if(!cur){el.innerHTML='<div class="wcempty" style="min-height:'+CAMH+'px"><div class="wce-i">📹</div><b>Noch keine Webcam für '+esc(pl.n)+'</b><p class="ss">Such dir eine passende Webcam aus den Vorschlägen oder füge eine eigene ein. Sie bleibt gespeichert und ist beim nächsten Mal gleich aktiv.</p><div class="wlk" style="justify-content:center"><button type="button" class="chip on" id="wc-s2">🔎 Webcam suchen</button><button type="button" class="chip" id="wc-add">＋ Eigene einfügen</button></div></div>';
+   const s2=el.querySelector("#wc-s2");if(s2)s2.onclick=()=>findDialog(pl,()=>drawCam(el,pl,tr));
+   const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}  const s=camSrc(cur.u);
   const st=document.getElementById("wc-strip");if(st){st.innerHTML=mine.length>1?mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join(""):'<b class="wcn">'+esc(cur.n)+'</b>';WX.bindBand(document)}
   el.innerHTML='<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box" title="Vollbild" aria-label="Vollbild">⛶</button></div>'
    +'<div class="ss" style="margin-top:4px">'+(s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft live")+'</div>';
@@ -367,6 +367,7 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
  .hic{display:flex;gap:6px}.hic .chip{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
  .wcstrip.row2{flex:none;width:100%;margin:6px 0 8px}.wcstrip.row2+#sw-wc,#sw-map{margin-top:0}.capl{margin:6px 0 0;min-height:18px}
  .wmap .wfs{width:40px;height:40px;padding:0!important;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}.wmap .wfo{right:56px!important;text-decoration:none}
+ .wcempty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:18px;border-radius:14px;border:1px dashed var(--line);background:linear-gradient(160deg,var(--bg),var(--card))}.wcempty .wce-i{font-size:42px;line-height:1}.wcempty p{max-width:320px;margin:0 0 6px}
  .salg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.sall{flex:1 1 340px;min-width:0}.salm{flex:1 1 300px;min-width:0;position:sticky;top:8px;align-self:flex-start}
  .salm iframe{width:100%;height:340px;border:0;border-radius:12px;background:var(--bg);display:block}
  .sev{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)}.sev.on{border-color:var(--aare);box-shadow:0 0 0 2px #0e7c8633}
