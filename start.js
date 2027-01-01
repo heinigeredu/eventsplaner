@@ -8,7 +8,7 @@
  const myName=()=>localStorage.getItem(KN)||(window.gastName&&window.gastName())||"";
  const fdate=s=>new Date(s+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
  const fr=(a,b)=>a===b?fdate(a):fdate(a)+" – "+fdate(b);
- let mapKind="radar";
+ let mapKind=localStorage.getItem("events-wangen-karten-sel")||"radar";
  // ---------- Gemeinsame Pläne ----------
  function collect(){
   const me=ld(KM,{}),pa=ld(KP,null),out={};
@@ -58,6 +58,19 @@
  const mvb=k=>'<button type="button" class="chip mvb" data-up="'+esc(k)+'" title="nach oben">▲</button><button type="button" class="chip mvb" data-dn="'+esc(k)+'" title="nach unten">▼</button>';
  const swapBy=(arr,i,d)=>{const j=i+d;if(i<0||j<0||j>=arr.length)return arr;const a=arr.slice();const t=a[i];a[i]=a[j];a[j]=t;return a};
  function bindMv(ov,get,set){if(window.KREIHE){const rows=[...ov.querySelectorAll("[data-up]")].map(b=>b.closest("div"));KREIHE.bind(rows,el=>el.querySelector("[data-up]").dataset.up,set)}ov.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>set(swapBy(get(),get().indexOf(b.dataset.up),-1)));ov.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>set(swapBy(get(),get().indexOf(b.dataset.dn),1)))}
+ // Wetterkarten-Auswahl: Karte wählen, ausblenden, Reihenfolge
+ const mapVis=MAPS=>{const weg=ld("events-wangen-karten-weg",[]),o=ld("events-wangen-karten-reihe",[]);return Object.keys(MAPS).filter(k=>!weg.includes(k)).sort((a,b)=>{const i=o.indexOf(a),j=o.indexOf(b);return (i<0?99:i)-(j<0?99:j)})};
+ function mapDialog(MAPS,done){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
+  const draw=()=>{const vk=mapVis(MAPS),weg=ld("events-wangen-karten-weg",[]);
+   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">🗺️ Wetterkarten</h3>'
+    +vk.map(k=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(k===mapKind?"▶ ":"")+esc(MAPS[k][0])+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(k)+'<button type="button" class="chip" data-use="'+k+'">anzeigen</button><button type="button" class="chip" data-rm="'+k+'">✕</button></span></div>').join("")
+    +(weg.length?'<div class="wlk"><button type="button" class="chip" id="mp-back">↺ Ausgeblendete zurückholen ('+weg.length+')</button></div>':'')+'<div class="wlk"><button type="button" class="chip on" id="mp-ok">Fertig</button></div></div>';
+   bindMv(ov,()=>mapVis(MAPS),ks=>{localStorage.setItem("events-wangen-karten-reihe",JSON.stringify(ks));draw()});
+   ov.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{mapKind=b.dataset.use;localStorage.setItem("events-wangen-karten-sel",mapKind);ov.remove();done()});
+   ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{if(vk.length<2)return;localStorage.setItem("events-wangen-karten-weg",JSON.stringify(weg.concat(b.dataset.rm)));draw()});
+   const bk=ov.querySelector("#mp-back");if(bk)bk.onclick=()=>{localStorage.removeItem("events-wangen-karten-weg");draw()};
+   ov.querySelector("#mp-ok").onclick=()=>{ov.remove();done()}};
+  ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);draw()}
  function eqCards(){const a=root.querySelector('[data-id="webcams"] .cin'),b=root.querySelector('[data-id="karten"] .cin');if(!a||!b)return;a.style.minHeight=b.style.minHeight="";if(isMob())return;const h=Math.max(a.offsetHeight,b.offsetHeight);a.style.minHeight=b.style.minHeight=h+"px"}
  function applyLayout(){const grid=root.querySelector(".swg");if(!grid)return;const l=lay();
   grid.classList.toggle("swm",isMob());grid.classList.toggle("edit",editOn);
@@ -299,7 +312,7 @@
    +(kf.length?'<h4 class="sh">🎬 Gemerkte Filme <small>('+kf.length+')</small></h4><div class="sf">'+kf.map(m=>'<a class="sfc" href="#kino">'+(m.p?'<img alt="" src="https://image.tmdb.org/t/p/w185'+esc(m.p)+'">':'<span>🎬</span>')+'<b>'+esc(m.t)+'</b></a>').join('')+'</div>':'')
    +(tr.ziel?'<h4 class="sh">✈️ Ferien</h4><div class="si"><div class="sd">✈️</div><div class="sm"><div class="st">'+esc(tr.ziel)+'</div><div class="ss">'+(tr.st?esc(fr(tr.st,tr.en)):"Reisedaten noch offen")+'</div></div></div>':"")
    +'<div class="wlk"><a class="chip" href="#anlaesse" data-v="plan">📅 Mein Plan</a><a class="chip" href="#anlaesse" data-v="wish">⭐ Merkliste</a><a class="chip" href="#anlaesse" data-v="all">🔍 Alle Anlässe</a><a class="chip" href="#wandern">🥾 Wanderungen</a><a class="chip" href="#ferien">✈️ Ferien</a></div>')
-  +C("karten",'<div class="wxh"><h2 class="pgh">🗺️ Wetterkarten</h2><span class="ss">'+esc(pl.n)+'</span></div><div class="seg" id="sw-mt">'+Object.keys(MAPS).map(k=>'<button class="chip'+(k===mapKind?" on":"")+'" data-m="'+k+'">'+MAPS[k][0]+'</button>').join("")+'</div><div id="sw-map" data-fill="1" style="margin-top:8px"></div><div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.mbMap(pl.lat,pl.lon))+'">meteoblue ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.windyPage(pl.lat,pl.lon,8))+'">Windy ↗</a></div>')
+  +C("karten",'<div class="wxh"><h2 class="pgh">🗺️ Wetterkarten</h2><button type="button" class="chip" id="mp-set">⚙️ Auswahl</button></div><div class="ss" id="mp-cap" style="margin:0 0 6px"></div>'+'<div id="sw-map" data-fill="1" style="margin-top:8px"></div><div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.mbMap(pl.lat,pl.lon))+'">meteoblue ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.windyPage(pl.lat,pl.lon,8))+'">Windy ↗</a></div>')
   +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><span class="seg"><button type="button" class="chip" id="wc-cat">📚 Vorschläge</button><button type="button" class="chip" id="wc-find">🌍 Suchen</button><button type="button" class="chip" id="wc-set">⚙️ Auswahl</button></span></div><div id="sw-wc"></div>')
   +(tr.ziel?C("fer",'<div id="sw-fer"></div>',"nest"):"")
   +C("teilen",'<h2 class="pgh">🤝 Mit '+esc(pn||"Daniela")+' teilen</h2><p class="ss" style="margin:0 0 8px">Jeder plant auf dem eigenen Gerät. Mit dem Link sieht die andere Person deine Merkliste, deinen Plan und die Wanderungen – und ihr seht hier beide alles.'+(pa?' Zuletzt von '+esc(pn)+' übernommen: '+new Date(pa.ts).toLocaleDateString("de-CH")+'.':'')+'</p>'
@@ -329,8 +342,8 @@
   root.querySelector("#sw-edit").onclick=()=>{editOn=!editOn;render()};
   const rs=root.querySelector("#sw-lrs");if(rs)rs.onclick=()=>{if(confirm("Anordnung auf Standard zurücksetzen?")){localStorage.removeItem(KLY);render()}};
   // Karte
-  const drawMap=()=>{const m=MAPS[mapKind];const box=root.querySelector("#sw-map");if(!box)return;box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);WX.bindFs(box);setTimeout(eqCards,50);root.querySelectorAll("#sw-mt .chip").forEach(b=>b.classList.toggle("on",b.dataset.m===mapKind));const g=root.querySelector(".swg");if(g)applyLayout()};
-  drawMap();root.querySelectorAll("#sw-mt .chip").forEach(b=>b.onclick=()=>{mapKind=b.dataset.m;drawMap()});
+  const drawMap=()=>{const vk=mapVis(MAPS);if(!vk.includes(mapKind))mapKind=vk[0]||"radar";const m=MAPS[mapKind];const cp=root.querySelector("#mp-cap");if(cp)cp.textContent=m[0]+" · "+pl.n;const box=root.querySelector("#sw-map");if(!box)return;box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);WX.bindFs(box);setTimeout(eqCards,50);const g=root.querySelector(".swg");if(g)applyLayout()};
+  drawMap();const mps=root.querySelector("#mp-set");if(mps)mps.onclick=()=>mapDialog(MAPS,()=>drawMap());
   // Webcam
   drawCam(root.querySelector("#sw-wc"),pl,tr);
   const cb=root.querySelector("#wc-cat");if(cb)cb.onclick=()=>catDialog(pl,()=>{drawCam(root.querySelector("#sw-wc"),pl,tr)});
