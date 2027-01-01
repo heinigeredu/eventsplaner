@@ -375,7 +375,8 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
   // Webcam
   drawCam(root.querySelector("#sw-wc"),plW,tr);
   const fb=root.querySelector("#wc-find");if(fb)fb.onclick=()=>findDialog(plW,()=>{drawCam(root.querySelector("#sw-wc"),plW,tr)});
-  const sun=root.querySelector("#wc-sun");if(sun){const u=()=>{sun.style.opacity=camWx()?"1":".45";sun.title=camWx()?"Wetter ausblenden":"Wetter einblenden"};u();sun.onclick=()=>{localStorage.setItem("events-wangen-wc-wetter",camWx()?"0":"1");u();drawCam(root.querySelector("#sw-wc"),plW,tr)}}
+  const sun=root.querySelector("#wc-sun");if(sun){const u=()=>{sun.style.opacity=camWx()?"1":".45";sun.title=camWx()?"Wetter ausblenden":"Wetter einblenden"};u();sun.onclick=()=>{const on=!camWx();localStorage.setItem("events-wangen-wc-wetter",on?"1":"0");u();const g=root.querySelector("#sw-wc .wcg");if(!g){drawCam(root.querySelector("#sw-wc"),plW,tr);return}
+    g.classList.toggle("wcg1",!on);const old=g.querySelector(".wcw");if(old)old.remove();if(on){g.insertAdjacentHTML("beforeend",'<div class="wcw" id="wc-wx"><p class="ss">Wetter wird geladen …</p></div>');wcWeather(g.querySelector("#wc-wx"),plW)}setTimeout(eqCards,50)}}
   const wpl=root.querySelector("#wc-pl");if(wpl)wpl.onclick=()=>placeDialog("webcam");const mpl=root.querySelector("#mp-pl");if(mpl)mpl.onclick=()=>placeDialog("karten");
   const pp=root.querySelector("#wc-pp");if(pp){const upd=()=>{pp.textContent=camPlay()?"⏸":"▶"};upd();pp.onclick=()=>{localStorage.setItem(KSTOP,camPlay()?"1":"0");upd();drawCam(root.querySelector("#sw-wc"),plW,tr)}}
   const wcs=root.querySelector("#wc-set");if(wcs)wcs.onclick=()=>camDialog(plW,()=>{drawCam(root.querySelector("#sw-wc"),plW,tr)});
