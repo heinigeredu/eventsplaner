@@ -8,28 +8,34 @@
  const G=q=>"https://www.google.com/search?q="+encodeURIComponent(q);
  // [id, Name, Emoji, Webadresse, Aktionen-Adresse, Kartenname]
  const DEF=[
-  ["coop","Coop","🟥","https://www.coop.ch","https://www.coop.ch/de/aktionen.html","Supercard","Lebensmittel & Alltag"],
-  ["migros","Migros","🟧","https://www.migros.ch","https://www.migros.ch/de/angebote","Cumulus","Lebensmittel & Alltag"],
-  ["lidl","Lidl","🟦","https://www.lidl.ch","","Lidl Plus","Lebensmittel & Alltag"],
-  ["mueller","Müller","🧸","https://www.mueller.ch","","Müller Card","Lebensmittel & Alltag"],
-  ["dosenbach","Dosenbach","👟","https://www.dosenbach.ch","","Dosenbach Karte","Mode & Sport"],
-  ["mediamarkt","MediaMarkt","📺","https://www.mediamarkt.ch","","MediaMarkt Club","Elektronik"],
-  ["decathlon","Decathlon","🚴","https://www.decathlon.ch","","Decathlon Club","Mode & Sport"],
-  ["newyorker","New Yorker","👕","https://www.newyorker.de/ch/","","New Yorker Karte","Mode & Sport"],
-  ["campdavid","Camp David","⛵","https://www.campdavid.com","","Camp David Karte","Mode & Sport"],
-  ["mcdonalds","McDonald's","🍟","https://www.mcdonalds.ch","","McDonald's App","Essen & Restaurants"],
-  ["amazon","Amazon","📦","https://www.amazon.de","https://www.amazon.de/deals","Amazon","Online-Shops"],
-  ["temu","Temu","🛍️","https://www.temu.com/ch-de","","Temu","Online-Shops"],
-  ["wish","Wish","🎁","https://www.wish.com","","Wish","Online-Shops"],
-  ["tutti","Tutti","🏷️","https://www.tutti.ch","","Tutti","Kleinanzeigen"],
-  ["anibis","Anibis","📣","https://www.anibis.ch","","Anibis","Kleinanzeigen"]];
+  ["coop","Coop","🟥","https://www.coop.ch","https://www.coop.ch/de/aktionen.html","Supercard","Lebensmittel & Alltag","#e10a17"],
+  ["migros","Migros","🟧","https://www.migros.ch","https://www.migros.ch/de/angebote","Cumulus","Lebensmittel & Alltag","#ff6600"],
+  ["lidl","Lidl","🟦","https://www.lidl.ch","","Lidl Plus","Lebensmittel & Alltag","#0050aa"],
+  ["mueller","Müller","🧸","https://www.mueller.ch","","Müller Card","Lebensmittel & Alltag","#e8590c"],
+  ["dosenbach","Dosenbach","👟","https://www.dosenbach.ch","","Dosenbach Karte","Mode & Sport","#d1001c"],
+  ["mediamarkt","MediaMarkt","📺","https://www.mediamarkt.ch","","MediaMarkt Club","Elektronik","#cc0000"],
+  ["interdiscount","Interdiscount","🔌","https://www.interdiscount.ch","","Interdiscount Karte","Elektronik","#d9001b"],
+  ["fust","Fust","🔧","https://www.fust.ch","","Fust Karte","Elektronik","#b3001b"],
+  ["decathlon","Decathlon","🚴","https://www.decathlon.ch","","Decathlon Club","Mode & Sport","#0082c3"],
+  ["newyorker","New Yorker","👕","https://www.newyorker.de/ch/","","New Yorker Karte","Mode & Sport","#1a1a1a"],
+  ["campdavid","Camp David","⛵","https://www.campdavid.com","","Camp David Karte","Mode & Sport","#0b3a6b"],
+  ["mcdonalds","McDonald's","🍟","https://www.mcdonalds.ch","","McDonald's App","Essen & Restaurants","#c8102e"],
+  ["amazon","Amazon","📦","https://www.amazon.de","https://www.amazon.de/deals","Amazon","Online-Shops","#232f3e"],
+  ["temu","Temu","🛍️","https://www.temu.com/ch-de","","Temu","Online-Shops","#e8650a"],
+  ["wish","Wish","🎁","https://www.wish.com","","Wish","Online-Shops","#1e9fd4"],
+  ["tutti","Tutti","🏷️","https://www.tutti.ch","","Tutti","Kleinanzeigen","#7a2e8e"],
+  ["anibis","Anibis","📣","https://www.anibis.ch","","Anibis","Kleinanzeigen","#1d4f9c"]];
  const SUB={coop:[["Coop Supermarkt","https://www.coop.ch","https://www.coop.ch/de/aktionen.html"],["Coop City","https://www.google.com/search?q=Coop+City+Schweiz",""],["Coop Bau+Hobby","https://www.coopbauundhobby.ch",""],["Coop Pronto","https://www.coop-pronto.ch",""],["Interdiscount","https://www.interdiscount.ch",""],["Import Parfumerie","https://www.import-parfumerie.ch",""],["Microspot","https://www.microspot.ch",""],["Coop Vitality","https://www.coopvitality.ch",""],["Betty Bossi","https://www.bettybossi.ch",""],["Coop@home","https://www.coopathome.ch",""]]};
  const CATS=[["Lebensmittel & Alltag","🛒"],["Mode & Sport","👟"],["Elektronik","📺"],["Essen & Restaurants","🍔"],["Online-Shops","📦"],["Kleinanzeigen","🏷️"],["Weitere","🏬"]];
  const st=()=>Object.assign({fav:{},hide:[],custom:[]},ld(K,{}));
- const stores=()=>{const s=st();return DEF.map(d=>({id:d[0],n:d[1],e:d[2],u:d[3],a:d[4],c:d[5],k:d[6]})).concat((s.custom||[]).map(c=>Object.assign({cu:1,k:"Weitere"},c))).filter(x=>!(s.hide||[]).includes(x.id))};
+ const stores=()=>{const s=st();return DEF.map(d=>({id:d[0],n:d[1],e:d[2],u:d[3],a:d[4],c:d[5],k:d[6],col:d[7]})).concat((s.custom||[]).map(c=>Object.assign({cu:1,k:"Weitere",col:"#0e7c86"},c))).filter(x=>!(s.hide||[]).includes(x.id))};
  const isFav=(s,id)=>s.fav[id]!==false;
  const cards=()=>{const c=ld(KC,[]);return Array.isArray(c)?c:[]};
  const sicht=()=>ld(KV,true)!==false;
+ const LOGO=s=>{try{return "https://www.google.com/s2/favicons?sz=64&domain="+encodeURIComponent(new URL(s.u).hostname)}catch(e){return ""}};
+ const tc=s=>s.col||"#0e7c86";
+ const dark=c=>{const n=parseInt(String(c).replace("#",""),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return "#"+[r,g,b].map(x=>Math.round(x*.72).toString(16).padStart(2,"0")).join("")};
+ const icon=s=>{const l=LOGO(s);return l?'<span class="lem"><img src="'+esc(l)+'" alt="" loading="lazy" onerror="this.parentNode.textContent=\''+s.e+'\'"></span>':'<span class="lem">'+esc(s.e)+'</span>'};
  const akt=s=>s.a||G("Aktionen "+s.n+" Schweiz");
  const changed=()=>window.dispatchEvent(new Event("laeden-changed"));
  // ---------- Strichcodes ----------
@@ -48,9 +54,9 @@
  function subDialog(s){const L=SUB[s.id]||[];const m=modal('<h3 style="margin:0 0 4px">'+esc(s.e)+' '+esc(s.n)+' – Tochterfirmen</h3><p class="ss" style="margin:0 0 8px">Wähle, wohin du möchtest.</p>'
    +L.map((x,i)=>'<div class="lsub"><b>'+esc(x[0])+'</b><span><a class="chip" target="_blank" rel="noopener" href="'+esc(x[1])+'">Öffnen ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(x[2]||G("Aktionen "+x[0]))+'">🏷️ Aktionen</a></span></div>').join("")
    +'<div class="wlk"><button type="button" class="chip on" id="lx">Schliessen</button></div>');m.q("#lx").onclick=m.close}
- function storeDialog(){const m=modal('<h3 style="margin:0 0 8px">＋ Laden hinzufügen</h3><label>Name</label><input id="ln" placeholder="z. B. Ikea"><label style="margin-top:6px">Webadresse</label><input id="lu" placeholder="https://…"><label style="margin-top:6px">Aktionen-Seite (freiwillig)</label><input id="la" placeholder="https://…"><label style="margin-top:6px">Bereich</label><select id="lk">'+CATS.map(c=>'<option>'+esc(c[0])+'</option>').join("")+'</select><label style="margin-top:6px">Symbol (Emoji)</label><input id="le" value="🏬" maxlength="4" style="width:90px">'
+ function storeDialog(){const m=modal('<h3 style="margin:0 0 8px">＋ Laden hinzufügen</h3><label>Name</label><input id="ln" placeholder="z. B. Ikea"><label style="margin-top:6px">Webadresse</label><input id="lu" placeholder="https://…"><label style="margin-top:6px">Aktionen-Seite (freiwillig)</label><input id="la" placeholder="https://…"><label style="margin-top:6px">Bereich</label><select id="lk">'+CATS.map(c=>'<option>'+esc(c[0])+'</option>').join("")+'</select><label style="margin-top:6px">Farbe des Ladens</label><input id="lc" type="color" value="#0e7c86" style="width:70px;height:40px;padding:2px"><label style="margin-top:6px">Symbol (Emoji)</label><input id="le" value="🏬" maxlength="4" style="width:90px">'
    +'<div class="wlk"><button type="button" class="chip on" id="lok">Speichern</button><button type="button" class="chip" id="lx">Abbrechen</button></div>');
-  m.q("#lx").onclick=m.close;m.q("#lok").onclick=()=>{const n=m.q("#ln").value.trim();let u=m.q("#lu").value.trim();if(!n||!u)return;if(!/^https?:\/\//i.test(u))u="https://"+u;let a=m.q("#la").value.trim();if(a&&!/^https?:\/\//i.test(a))a="https://"+a;const s=st();s.custom.push({id:"x"+Date.now().toString(36),n,u,a,e:m.q("#le").value.trim()||"🏬",c:n+" Karte",k:m.q("#lk").value});sv(K,s);m.close();changed()}}
+  m.q("#lx").onclick=m.close;m.q("#lok").onclick=()=>{const n=m.q("#ln").value.trim();let u=m.q("#lu").value.trim();if(!n||!u)return;if(!/^https?:\/\//i.test(u))u="https://"+u;let a=m.q("#la").value.trim();if(a&&!/^https?:\/\//i.test(a))a="https://"+a;const s=st();s.custom.push({id:"x"+Date.now().toString(36),n,u,a,e:m.q("#le").value.trim()||"🏬",c:n+" Karte",k:m.q("#lk").value,col:m.q("#lc").value});sv(K,s);m.close();changed()}}
  // Foto aufbereiten: verkleinern + Kontrast strecken, damit Codes sauber lesbar sind
  async function prepPhoto(file){const bm=await (window.createImageBitmap?createImageBitmap(file):new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)}));
   const sc=Math.min(1,1400/Math.max(bm.width,bm.height)),w=Math.round(bm.width*sc),h=Math.round(bm.height*sc),cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.drawImage(bm,0,0,w,h);
@@ -96,10 +102,10 @@
   document.body.appendChild(ov);const close=()=>{ov.remove();try{wl&&wl.release()}catch(e){}wl=null};ov.querySelector("#cl").onclick=close;
   try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
  // ---------- Darstellung ----------
- function tile(s,fav){const sub=SUB[s.id];return '<div class="ltile"><div class="lt1"><span class="lem">'+esc(s.e)+'</span><b>'+esc(s.n)+'</b><button type="button" class="lfav" data-f="'+esc(s.id)+'" title="Favorit">'+(fav?"⭐":"☆")+'</button></div>'
+ function tile(s,fav){const sub=SUB[s.id];return '<div class="ltile" style="background:linear-gradient(135deg,'+tc(s)+','+dark(tc(s))+')"><div class="lt1">'+icon(s)+'<b>'+esc(s.n)+'</b><button type="button" class="lfav" data-f="'+esc(s.id)+'" title="Favorit">'+(fav?"⭐":"☆")+'</button></div>'
   +'<div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(s.u)+'">Öffnen ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(akt(s))+'">🏷️ Aktionen</a>'+(sub?'<button type="button" class="chip" data-sub="'+esc(s.id)+'">▾ Töchter</button>':'')+'<button type="button" class="chip" data-c="'+esc(s.id)+'">💳 Karte +</button><button type="button" class="chip lrm" data-rm="'+esc(s.id)+'" title="Ausblenden">✕</button></div></div>'}
  function cardBtns(S,edit){const C=cards();if(!C.length)return '<p class="ss">Noch keine Karte gespeichert.</p>';
-  return '<div class="lcards">'+C.map(c=>{const s=S.find(x=>x.id===c.st);return '<div class="lcard"><button type="button" class="lcb" data-k="'+esc(c.id)+'"><span>'+esc(s?s.e:"💳")+'</span><b>'+esc(c.n)+'</b><small>'+(c.t==="foto"?"Foto":"Code")+'</small></button>'+(edit?'<button type="button" class="chip" data-ke="'+esc(c.id)+'">✎</button>':'')+'</div>'}).join("")+'</div>'}
+  return '<div class="lcards">'+C.map(c=>{const s=S.find(x=>x.id===c.st);return '<div class="lcard"><button type="button" class="lcb" data-k="'+esc(c.id)+'" style="background:'+(c.img&&c.t==="foto"?'linear-gradient(#0006,#000a),url('+c.img+') center/cover':'linear-gradient(135deg,'+(s?tc(s):"#c2410c")+','+dark(s?tc(s):"#c2410c")+')')+'"><span>'+esc(s?s.e:"💳")+'</span><b>'+esc(c.n)+'</b><small>'+(c.t==="foto"?"Foto":"Code")+'</small></button>'+(edit?'<button type="button" class="chip" data-ke="'+esc(c.id)+'">✎</button>':'')+'</div>'}).join("")+'</div>'}
  function bind(el,S){
   el.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>subDialog(S.find(x=>x.id===b.dataset.sub)));
   el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>cardDialog(null,b.dataset.c));
@@ -127,7 +133,7 @@
  function mini(el){if(!el)return;const S=stores(),s=st(),fav=S.filter(x=>isFav(s,x.id)),vis=sicht();
   el.innerHTML='<div class="ladmod"><div class="lmh">Karten an der Kasse</div>'+(vis?cardBtns(S,false):'<p class="ss" style="margin:4px 0">Karten ausgeblendet.</p>')
    +'<div class="wlk" style="margin:6px 0 10px"><button type="button" class="chip" data-addk="1">＋ Karte</button><button type="button" class="chip" data-vis="1">'+(vis?"🙈 ausblenden":"👁 einblenden")+'</button></div>'
-   +'<div class="lmh">Lieblingsläden</div>'+(fav.length?CATS.map(c=>[c,fav.filter(x=>(x.k||"Weitere")===c[0])]).filter(g=>g[1].length).map(g=>'<div class="lmc"><span class="lmcn">'+g[0][1]+' '+esc(g[0][0])+'</span><div class="lfav2">'+g[1].map(x=>'<span class="lf2"><a target="_blank" rel="noopener" href="'+esc(x.u)+'">'+esc(x.e)+' '+esc(x.n)+'</a>'+(SUB[x.id]?'<button type="button" data-sub="'+esc(x.id)+'" title="Tochterfirmen">▾</button>':'')+'<a target="_blank" rel="noopener" href="'+esc(akt(x))+'" title="Aktionen">🏷️</a></span>').join("")+'</div></div>').join(""):'<span class="ss">Keine Favoriten – auf der Läden-Seite mit ☆ markieren.</span>')
+   +'<div class="lmh">Lieblingsläden</div>'+(fav.length?CATS.map(c=>[c,fav.filter(x=>(x.k||"Weitere")===c[0])]).filter(g=>g[1].length).map(g=>'<div class="lmc"><span class="lmcn">'+g[0][1]+' '+esc(g[0][0])+'</span><div class="lfav2">'+g[1].map(x=>'<span class="lf2" style="border-left:5px solid '+tc(x)+'"><a target="_blank" rel="noopener" href="'+esc(x.u)+'">'+esc(x.e)+' '+esc(x.n)+'</a>'+(SUB[x.id]?'<button type="button" data-sub="'+esc(x.id)+'" title="Tochterfirmen">▾</button>':'')+'<a target="_blank" rel="noopener" href="'+esc(akt(x))+'" title="Aktionen">🏷️</a></span>').join("")+'</div></div>').join(""):'<span class="ss">Keine Favoriten – auf der Läden-Seite mit ☆ markieren.</span>')
    +'<div class="wlk" style="margin-top:10px"><a class="chip on" href="#laeden">Alle Läden &amp; Karten →</a></div></div>';
   bind(el,S)}
  const root=document.getElementById("pg-laeden");
@@ -151,6 +157,10 @@
  details.ladcat{border-top:1px solid var(--line);padding:8px 0}details.ladcat>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:16px;padding:4px 0}details.ladcat>summary::-webkit-details-marker{display:none}details.ladcat>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .2s}details.ladcat:not([open])>summary::after{transform:rotate(-90deg)}
  details.ladcat>summary span{font-size:22px}details.ladcat>summary small{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mut)}details.ladcat .ltiles{margin-top:8px}
  .lmc{margin:0 0 8px}.lmcn{display:block;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:3px}
+
+ .ltile{border:0!important;color:#fff;box-shadow:0 3px 10px #0003}.ltile .lt1 b{color:#fff}.ltile .chip{background:#ffffff26!important;color:#fff!important;border:1px solid #ffffff55!important}.ltile .chip.lrm{opacity:.8}.ltile .lfav{filter:drop-shadow(0 1px 2px #0006)}
+ .lcard>.chip{align-self:center;padding:8px 10px;min-width:0}
+ .lem img{width:32px;height:32px;border-radius:8px;background:#fff;padding:3px;object-fit:contain;display:block}.lem{display:inline-flex;min-width:32px;justify-content:center}
  `;document.head.appendChild(css);
  window.LAEDEN={mini,page,showCard};
 })();
