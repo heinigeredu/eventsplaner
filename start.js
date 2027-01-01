@@ -54,7 +54,8 @@
   const rows=man?s.h:autoRows(card);
   card.style.gridColumn=(s.pin&&s.x?Math.min(s.x,13-s.w)+" / ":"")+"span "+s.w;
   card.style.gridRow=(s.pin&&s.y?s.y+" / ":"")+"span "+rows;
-  const f=card.querySelector("[data-fill]");if(f){const fr=f.querySelector("iframe");if(fr){if(man&&!isMob()){const cr=card.getBoundingClientRect(),mr=f.getBoundingClientRect();fr.style.height=Math.max(200,Math.round(cr.bottom-mr.top-78))+"px"}else fr.style.height="380px"}}}
+  const f=card.querySelector("[data-fill]");if(f){const fr=f.querySelector("iframe");if(fr){if(man&&!isMob()){const cr=card.getBoundingClientRect(),mr=f.getBoundingClientRect();fr.style.height=Math.max(200,Math.round(cr.bottom-mr.top-78))+"px"}else fr.style.height=CAMH+"px"}}}
+ function eqCards(){const a=root.querySelector('[data-id="webcams"] .cin'),b=root.querySelector('[data-id="karten"] .cin');if(!a||!b)return;a.style.minHeight=b.style.minHeight="";if(isMob())return;const h=Math.max(a.offsetHeight,b.offsetHeight);a.style.minHeight=b.style.minHeight=h+"px"}
  function applyLayout(){const grid=root.querySelector(".swg");if(!grid)return;const l=lay();
   grid.classList.toggle("swm",isMob());grid.classList.toggle("edit",editOn);
   const cards=[...grid.children],pos=id=>{const i=l.o.indexOf(id);return i<0?99+(DEFORD.indexOf(id)<0?DEFORD.length:DEFORD.indexOf(id)):i};
@@ -90,7 +91,7 @@
  function initLayout(){const grid=root.querySelector(".swg");if(!grid)return;if(ro)ro.disconnect();
   buildTools(grid);applyLayout();
   if(window.ResizeObserver){ro=new ResizeObserver(()=>{const l=lay();grid.querySelectorAll(".card").forEach(c=>{if(!(cfg(l,c.dataset.id).h>0))place1(c,l)})});grid.querySelectorAll(".cin").forEach(c=>ro.observe(c))}}
- window.addEventListener("resize",()=>{if(!root.hidden)applyLayout()});
+ window.addEventListener("resize",()=>{if(!root.hidden){applyLayout();eqCards()}});
  // ---------- Module ein-/ausblenden, eigene Module ----------
  const KV="events-wangen-start-module",KCM="events-wangen-start-eigene",KSC="events-wangen-salsa-orte";
  const MODS=[["wx","🌤️","Wetter","Aktuelles Wetter und Prognose für den gewählten Ort"],["salsa","💃","Salsa-Anlässe","Heute und Wochenende in der Region, mit Bildern von salsa.ch und Google-Karte"],["laeden","🛍️","Lieblingsläden & Karten","Karten an der Kasse zeigen, Läden mit Aktionen öffnen"],["plaene","📅","Unsere Pläne","Anlässe, Wanderungen, Filme und Ferien, die wir ausgewählt haben"],["karten","🗺️","Wetterkarten","Regenradar, Wind, Temperatur"],["webcams","📹","Webcams","Live-Bilder aus der Region"],["teilen","🤝","Teilen","Plan mit Daniela austauschen"]];
@@ -153,7 +154,7 @@
   el.innerHTML=(mine.length>1?'<div class="seg wcs">'+mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join("")+'</div>':'<div class="ss" style="margin:0 0 4px"><b>'+esc(cur.n)+'</b></div>')
    +'<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box">⛶ Vollbild</button></div>'
    +'<div class="ss" style="margin-top:4px">'+(s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft live")+'</div><div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">Webcam öffnen ↗</a></div>';
-  WX.bindFs(el);el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
+  setTimeout(eqCards,50);WX.bindFs(el);el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
   // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
   clearInterval(window.__camT);const im=el.querySelector("#wc-box img");
   if(im){const base=s.u;window.__camT=setInterval(()=>{if(!document.body.contains(im)){clearInterval(window.__camT);return}if(document.hidden)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=base+(base.includes("?")?"&":"?")+"t="+Date.now()},10000)}}
@@ -254,7 +255,7 @@
   root.querySelector("#sw-edit").onclick=()=>{editOn=!editOn;render()};
   const rs=root.querySelector("#sw-lrs");if(rs)rs.onclick=()=>{if(confirm("Anordnung auf Standard zurücksetzen?")){localStorage.removeItem(KLY);render()}};
   // Karte
-  const drawMap=()=>{const m=MAPS[mapKind];const box=root.querySelector("#sw-map");if(!box)return;box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);WX.bindFs(box);root.querySelectorAll("#sw-mt .chip").forEach(b=>b.classList.toggle("on",b.dataset.m===mapKind));const g=root.querySelector(".swg");if(g)applyLayout()};
+  const drawMap=()=>{const m=MAPS[mapKind];const box=root.querySelector("#sw-map");if(!box)return;box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);WX.bindFs(box);setTimeout(eqCards,50);root.querySelectorAll("#sw-mt .chip").forEach(b=>b.classList.toggle("on",b.dataset.m===mapKind));const g=root.querySelector(".swg");if(g)applyLayout()};
   drawMap();root.querySelectorAll("#sw-mt .chip").forEach(b=>b.onclick=()=>{mapKind=b.dataset.m;drawMap()});
   // Webcam
   drawCam(root.querySelector("#sw-wc"),pl,tr);
@@ -268,7 +269,7 @@
    try{if(navigator.share){await navigator.share({text:t});return}}catch(e){}
    try{await navigator.clipboard.writeText(t);toast("Link kopiert – jetzt in WhatsApp o. Ä. einfügen")}catch(e){prompt("Link kopieren:",t)}};
   const dl=root.querySelector("#sw-del");if(dl)dl.onclick=()=>{localStorage.removeItem(KP);render()};
-  initLayout();
+  initLayout();eqCards();setTimeout(eqCards,600);setTimeout(eqCards,2500);
  }
  const css=document.createElement("style");css.textContent=`
  .sw-hero{background:linear-gradient(135deg,var(--card),var(--bg))}
