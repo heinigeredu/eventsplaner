@@ -149,7 +149,27 @@
   if(!n){const x=t.replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g," ").trim();if(x&&x.length<70)n=x}
   if(!n&&u){try{n=new URL(u).hostname.replace(/^www\./,"")}catch(e){}}
   return{u:u.replace(/&amp;/g,"&"),l,n}}
- function camFor(pl){const d=camD(),mine=d.list.filter(c=>!c.o||c.o===pl.n);const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine[0]||null}}
+ // Vorschläge: öffentliche Windy-Webcams (Einbettung durch Windy selbst), nach Ort gruppiert
+ const ALIAS={"Wien":["vienna"],"Genf":["geneva","genève","geneve"],"Venedig":["venice","venezia"],"Zürich":["zurich","zürichsee"],"Luzern":["lucerne"],"Locarno":["ascona","minusio"],"Peñíscola":["peniscola","peníscola"],"Bern":["berne"],"Solothurn":["olten"],"Fribourg":["freiburg"]};
+ const CAT=[["Biel","Jardin du Paradis – Energie Service","1697032304"],["Biel","Magglingen – Blick auf den Bielersee","1349962206"],["Biel","Ipsach – Nidauwald / Bielersee","1423817599"],
+  ["Bern","Bellevue Palace","1000485168"],
+  ["Solothurn","Olten – Alte Brücke (Aare)","1271674330"],
+  ["Basel","Mittlere Brücke / Münster / Rhein","1437749515"],
+  ["Genf","Cologny – Société Nautique (Genfersee)","1793908716"],
+  ["Lugano","Piazza Riforma","1228461165"],
+  ["Locarno","Locarno – Ascona – Lago Maggiore","1437749826"],
+  ["Luzern","Altstadt mit Kapellbrücke","1119270291"],
+  ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
+  ["Zermatt","Gornergrat","1653991636"],
+  ["Peñíscola","Peñíscola","1709454773"],
+  ["Paris","Eiffelturm (Chaillot)","1706619137"],
+  ["Venedig","Canal Grande – San Marco","1576781099"],
+  ["London","Westminster Bridge","1508415589"],
+  ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
+ const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
+ const catGone=()=>camD().cgone||[];
+ const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:"https://www.windy.com/webcams/"+c[2],o:pl.n,cat:c[2]}))};
+ function camFor(pl){const d=camD(),own=d.list.filter(c=>!c.o||c.o===pl.n),mine=own.concat(catFor(pl).filter(c=>!own.some(x=>camSrc(x.u)&&camSrc(x.u).u===camSrc(c.u).u)));const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine[0]||null}}
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
   if(!cur){el.innerHTML='<p class="ss" style="margin:4px 0 8px">Noch keine Webcam für '+esc(pl.n)+'. Such dir eine aus, kopiere ihren Link und füge sie unter «⚙️ Auswahl» ein – sie bleibt gespeichert und ist beim nächsten Mal gleich aktiv.</p><div class="wlk"><button type="button" class="chip on" id="wc-add">＋ Webcam hinzufügen</button><a class="chip" target="_blank" rel="noopener" href="'+esc(q(pl.n))+'">🔎 Webcam '+esc(pl.n)+' suchen ↗</a><a class="chip" target="_blank" rel="noopener" href="https://www.windy.com/-Webcams-webcams?'+pl.lat.toFixed(3)+','+pl.lon.toFixed(3)+',10">Windy-Webcams ↗</a></div>';
@@ -162,18 +182,64 @@
   // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
   clearInterval(window.__camT);const im=el.querySelector("#wc-box img");
   if(im){const base=s.u;window.__camT=setInterval(()=>{if(!document.body.contains(im)){clearInterval(window.__camT);return}if(document.hidden)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=base+(base.includes("?")?"&":"?")+"t="+Date.now()},10000)}}
+ function catDialog(pl,done){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
+  const draw=()=>{const g=catGone(),seen=new Set(),places=[];CAT.forEach(c=>{if(!places.includes(c[0]))places.push(c[0])});
+   const row=c=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(c[1])+'</span><span style="display:flex;gap:4px"><button type="button" class="chip" data-show="'+c[2]+'" data-pl="'+esc(c[0])+'">▶ anzeigen</button><button type="button" class="chip" data-rm="'+c[2]+'">✕</button></span></div>';
+   ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 4px">📚 Webcam-Vorschläge</h3><p class="ss" style="margin:0 0 6px">Öffentliche Webcams (über Windy). ▶ zeigt sie im Webcam-Fenster, ✕ entfernt sie aus der Liste. Manche Kameras haben zeitweise kein Bild.</p>'
+    +places.map(p=>{const L=CAT.filter(c=>c[0]===p&&!g.includes(c[2])&&!seen.has(p+c[2])&&seen.add(p+c[2]));return L.length?'<h4 style="margin:12px 0 2px">'+esc(p)+'</h4>'+L.map(row).join(""):""}).join("")
+    +(g.length?'<div class="wlk"><button type="button" class="chip" id="cg-back">↺ Entfernte zurückholen ('+g.length+')</button></div>':'')
+    +'<div class="wlk"><button type="button" class="chip on" id="cg-ok">Fertig</button></div></div>';
+   ov.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const dd=camD(),id="w"+Date.now().toString(36),c=CAT.find(x=>x[2]===b.dataset.show&&x[0]===b.dataset.pl)||CAT.find(x=>x[2]===b.dataset.show);
+    dd.list=dd.list.filter(x=>!(x.o===pl.n&&x.cat===c[2]));dd.list.push({id,n:c[1],u:"https://www.windy.com/webcams/"+c[2],o:pl.n,cat:c[2]});dd.sel[pl.n]=id;camS(dd);ov.remove();done()});
+   ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const dd=camD();dd.cgone=(dd.cgone||[]).concat(b.dataset.rm);camS(dd);draw()});
+   const bk=ov.querySelector("#cg-back");if(bk)bk.onclick=()=>{const dd=camD();dd.cgone=[];camS(dd);draw()};
+   ov.querySelector("#cg-ok").onclick=()=>{ov.remove();done()}};
+  ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);draw()}
+ // Webcam-Suche weltweit: sammelt alle Fundstellen-Links zu einem Ort
+ function findDialog(pl,done){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
+  ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 6px">🌍 Webcams weltweit suchen</h3><div style="display:flex;gap:6px"><input id="fd-q" placeholder="Ort, z. B. Lugano, Peñíscola, New York" value="'+esc(pl.n)+'" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="chip on" id="fd-go">Suchen</button></div><div id="fd-r" style="margin-top:10px"></div><div class="wlk"><button type="button" class="chip" id="fd-x">Schliessen</button></div></div>';
+  const E=encodeURIComponent,L=(t,u,d)=>'<a class="chip" target="_blank" rel="noopener" href="'+esc(u)+'" style="display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;border-radius:14px;padding:8px 12px;margin:0 0 6px"><b>'+t+' ↗</b><small class="ss">'+d+'</small></a>';
+  const go=async()=>{const q=ov.querySelector("#fd-q").value.trim();if(!q)return;const box=ov.querySelector("#fd-r");box.innerHTML='<p class="ss">Suche …</p>';
+   const g=await WX.geo(q),tk=q.toLowerCase().split(/[\s,]+/).filter(t=>t.length>1),seenH=new Set(),hits=CAT.filter(c=>tk.some(t=>(c[0]+" "+(ALIAS[c[0]]||[]).join(" ")+" "+c[1]).toLowerCase().includes(t))&&!seenH.has(c[2])&&seenH.add(c[2])),have=camFor(pl).mine;
+   const G=x=>"https://www.google.com/search?q="+E(x),S=(site)=>G("webcam "+q+" live site:"+site);
+   let h='';
+   h+='<h4 style="margin:4px 0">Gefundene Webcams</h4>'+(hits.length?hits.map(c=>{const on=have.some(x=>x.cat===c[2]);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>'+esc(c[1])+'</b><br><small class="ss">'+esc(c[0])+'</small></span><span style="display:flex;gap:4px">'+(on?'<button type="button" class="chip" data-rmc="'+c[2]+'">✕ wegnehmen</button>':'<button type="button" class="chip on" data-addc="'+c[2]+'">＋ hinzufügen</button>')+'</span></div>'}).join(""):'<p class="ss">Für «'+esc(q)+'» habe ich noch keine fertige Webcam. Unten findest du Suchlinks zu allen Portalen – Link kopieren und unter «⚙️ Auswahl» einfügen.</p>');
+   h+='<h4 style="margin:12px 0 4px">Webcam-Portale</h4>';
+   if(g)h+=L("Windy – Webcam-Karte",'https://www.windy.com/-Webcams-webcams?'+g.lat.toFixed(3)+','+g.lon.toFixed(3)+',10',"Alle Webcams rund um "+esc(g.n)+" auf der Karte");
+   h+=L("SkylineWebcams",S("skylinewebcams.com"),"Live-Videos, vor allem Strand, Städte und Berge")
+    +L("meteoblue Webcams",S("meteoblue.com"),"Webcams bei Wetterseiten")
+    +L("meteonews / MeteoSchweiz",S("meteonews.ch"),"Schweizer Wetter-Webcams")
+    +L("Windfinder",S("windfinder.com"),"Webcams an Seen und Küsten")
+    +L("Bergfex",S("bergfex.com"),"Berge, Skigebiete und Orte")
+    +L("EarthCam",S("earthcam.com"),"Weltweite Live-Kameras")
+    +L("WebcamTaxi",S("webcamtaxi.com"),"Weltweite Webcams")
+    +L("Foto-Webcam.eu",S("foto-webcam.eu"),"Hochauflösende Bilder (Alpenraum)")
+    +L("Feratel",S("feratel.com"),"Tourismus-Webcams Schweiz/Österreich")
+    +L("Roundshot",S("roundshot.com"),"Panorama-Webcams")
+    +L("Swisswebcams",S("swisswebcams.ch"),"Webcams in der Schweiz")
+    +'<h4 style="margin:12px 0 4px">Allgemeine Suche</h4>'
+    +L("YouTube – Livestreams","https://www.youtube.com/results?search_query="+E("webcam live "+q)+"&sp=EgJAAQ%253D%253D","Live-Übertragungen (Link kopieren und einfügen)")
+    +L("Google","https://www.google.com/search?q="+E("webcam live "+q),"Alle Treffer")
+    +L("Google Bilder","https://www.google.com/search?tbm=isch&q="+E("webcam live "+q),"Bildersuche")
+    +L("Google Maps","https://www.google.com/maps/search/"+E("webcam "+q),"Webcams auf der Karte")
+    +'<p class="ss" style="margin-top:8px">Gefundene Webcam? Link oder Einbettungs-Code kopieren und unter «⚙️ Auswahl» einfügen – sie bleibt gespeichert.</p>';
+   box.innerHTML=h;
+   box.querySelectorAll("[data-addc]").forEach(b=>b.onclick=()=>{const dd=camD(),cid=b.dataset.addc,c=CAT.find(x=>x[2]===cid),id="w"+Date.now().toString(36);dd.cgone=(dd.cgone||[]).filter(x=>x!==cid);dd.list.push({id,n:c[1],u:"https://www.windy.com/webcams/"+cid,o:pl.n,cat:cid});dd.sel[pl.n]=id;camS(dd);go()});
+   box.querySelectorAll("[data-rmc]").forEach(b=>b.onclick=()=>{const dd=camD(),cid=b.dataset.rmc;dd.list=dd.list.filter(x=>x.cat!==cid);dd.cgone=(dd.cgone||[]).concat(cid);Object.keys(dd.sel).forEach(k=>{if(String(dd.sel[k])==="c"+cid)delete dd.sel[k]});camS(dd);go()})};
+  ov.querySelector("#fd-go").onclick=go;ov.querySelector("#fd-q").onkeydown=e=>{if(e.key==="Enter")go()};ov.querySelector("#fd-x").onclick=()=>{ov.remove();done()};
+  ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);go()}
  function camDialog(pl,done,pre){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   const draw=()=>{const {d,mine,cur}=camFor(pl);
    ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">📹 Webcams – '+esc(pl.n)+'</h3>'
     +(mine.length?mine.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(cur&&c.id===cur.id?"▶ ":"")+esc(c.n)+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(c.id)+'<button type="button" class="chip" data-use="'+esc(c.id)+'">anzeigen</button><button type="button" class="chip" data-del="'+esc(c.id)+'">✕</button></span></div>').join(""):'<p class="ss">Noch keine Webcam gespeichert.</p>')
     +'<h4 style="margin:14px 0 6px">＋ Webcam hinzufügen</h4><label class="ss">Name</label><input id="wc-n" placeholder="z. B. Aare Brücke" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'
     +'<label class="ss" style="margin-top:6px;display:block">Webcam einfügen: Link, geteilter Text oder Einbettungs-Code (bei Skyline: Teilen → &lt;/&gt;)</label><textarea id="wc-u" rows="3" placeholder="Hier einfügen …" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'+esc(pre||"")+'</textarea><div class="wlk" style="margin-top:4px"><button type="button" class="chip" id="wc-p">📋 Aus Zwischenablage einfügen</button></div>'
-    +'<label class="ss" style="margin-top:6px;display:block"><input type="checkbox" id="wc-a"> auch bei allen anderen Orten zeigen</label><div id="wc-m" class="ss" style="min-height:18px;margin-top:4px">Manche Webseiten erlauben kein Einbetten – dann bleibt das Feld leer, «Webcam öffnen ↗» funktioniert trotzdem.</div>'
+    +'<label style="margin-top:8px;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" id="wc-a" style="width:auto;flex:none"> auch bei allen anderen Orten zeigen</label><div id="wc-m" class="ss" style="min-height:18px;margin-top:4px">Manche Webseiten erlauben kein Einbetten – dann bleibt das Feld leer, «Webcam öffnen ↗» funktioniert trotzdem.</div>'
     +'<div class="wlk"><button type="button" class="chip on" id="wc-ok">Speichern</button><button type="button" class="chip" id="wc-x">Fertig</button><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent("Webcam live "+pl.n)+'">🔎 Webcams suchen ↗</a></div></div>';
-   bindMv(ov,()=>mine.map(c=>c.id),ids=>{const dd=camD(),pos=dd.list.map((c,i)=>mine.some(m=>m.id===c.id)?i:-1).filter(i=>i>=0);ids.forEach((id,k)=>{dd.list[pos[k]]=dd.list.find(c=>c.id===id)});
+   bindMv(ov,()=>mine.map(c=>c.id),ids0=>{const dd=camD(),ids=ids0.filter(id=>dd.list.some(c=>c.id===id)),pos=dd.list.map((c,i)=>mine.some(m=>m.id===c.id)?i:-1).filter(i=>i>=0);ids.forEach((id,k)=>{dd.list[pos[k]]=dd.list.find(c=>c.id===id)});
     const seen=new Set();dd.list=dd.list.filter(c=>!seen.has(c.id)&&seen.add(c.id));camS(dd);draw()});
    ov.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.use;camS(dd);draw()});
-   ov.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const dd=camD();dd.list=dd.list.filter(c=>c.id!==b.dataset.del);Object.keys(dd.sel).forEach(k=>{if(dd.sel[k]===b.dataset.del)delete dd.sel[k]});camS(dd);draw()});
+   ov.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const dd=camD();if(/^c\d+$/.test(b.dataset.del)){dd.cgone=(dd.cgone||[]).concat(b.dataset.del.slice(1))}dd.list=dd.list.filter(c=>c.id!==b.dataset.del);Object.keys(dd.sel).forEach(k=>{if(dd.sel[k]===b.dataset.del)delete dd.sel[k]});camS(dd);draw()});
    ov.querySelector("#wc-ok").onclick=()=>{const p=camParse(ov.querySelector("#wc-u").value),n=ov.querySelector("#wc-n").value.trim()||p.n,u=p.u;if(!n||!camSrc(u)){ov.querySelector("#wc-m").textContent="Ich finde darin keinen Link – bitte Link oder Einbettungs-Code einfügen.";return}
     const dd=camD(),id="w"+Date.now().toString(36);dd.list.push({id,n,u,l:p.l,o:ov.querySelector("#wc-a").checked?"":pl.n});dd.sel[pl.n]=id;camS(dd);draw()};
    const pb=ov.querySelector("#wc-p");if(pb)pb.onclick=async()=>{try{const t=await navigator.clipboard.readText();ov.querySelector("#wc-u").value=t;const p=camParse(t);if(p.n&&!ov.querySelector("#wc-n").value)ov.querySelector("#wc-n").value=p.n;ov.querySelector("#wc-m").textContent=p.u?"Gefunden: "+p.u.slice(0,60):"Kein Link im Text."}catch(e){ov.querySelector("#wc-m").textContent="Einfügen nicht erlaubt – Feld lange drücken und «Einfügen» wählen."}};
@@ -234,7 +300,7 @@
    +(tr.ziel?'<h4 class="sh">✈️ Ferien</h4><div class="si"><div class="sd">✈️</div><div class="sm"><div class="st">'+esc(tr.ziel)+'</div><div class="ss">'+(tr.st?esc(fr(tr.st,tr.en)):"Reisedaten noch offen")+'</div></div></div>':"")
    +'<div class="wlk"><a class="chip" href="#anlaesse" data-v="plan">📅 Mein Plan</a><a class="chip" href="#anlaesse" data-v="wish">⭐ Merkliste</a><a class="chip" href="#anlaesse" data-v="all">🔍 Alle Anlässe</a><a class="chip" href="#wandern">🥾 Wanderungen</a><a class="chip" href="#ferien">✈️ Ferien</a></div>')
   +C("karten",'<div class="wxh"><h2 class="pgh">🗺️ Wetterkarten</h2><span class="ss">'+esc(pl.n)+'</span></div><div class="seg" id="sw-mt">'+Object.keys(MAPS).map(k=>'<button class="chip'+(k===mapKind?" on":"")+'" data-m="'+k+'">'+MAPS[k][0]+'</button>').join("")+'</div><div id="sw-map" data-fill="1" style="margin-top:8px"></div><div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.mbMap(pl.lat,pl.lon))+'">meteoblue ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.windyPage(pl.lat,pl.lon,8))+'">Windy ↗</a></div>')
-  +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><button type="button" class="chip" id="wc-set">⚙️ Auswahl</button></div><div id="sw-wc"></div>')
+  +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><span class="seg"><button type="button" class="chip" id="wc-cat">📚 Vorschläge</button><button type="button" class="chip" id="wc-find">🌍 Suchen</button><button type="button" class="chip" id="wc-set">⚙️ Auswahl</button></span></div><div id="sw-wc"></div>')
   +(tr.ziel?C("fer",'<div id="sw-fer"></div>',"nest"):"")
   +C("teilen",'<h2 class="pgh">🤝 Mit '+esc(pn||"Daniela")+' teilen</h2><p class="ss" style="margin:0 0 8px">Jeder plant auf dem eigenen Gerät. Mit dem Link sieht die andere Person deine Merkliste, deinen Plan und die Wanderungen – und ihr seht hier beide alles.'+(pa?' Zuletzt von '+esc(pn)+' übernommen: '+new Date(pa.ts).toLocaleDateString("de-CH")+'.':'')+'</p>'
    +'<label>Mein Name</label><input id="sw-me" value="'+esc(me)+'" placeholder="z. B. Beat" style="max-width:240px"><div class="wlk"><button class="chip on" id="sw-share" type="button">🔗 Meinen Plan als Link senden</button>'+(pa?'<button class="chip" id="sw-del" type="button">✕ Plan von '+esc(pn)+' entfernen</button>':'')+'</div>')
@@ -267,6 +333,8 @@
   drawMap();root.querySelectorAll("#sw-mt .chip").forEach(b=>b.onclick=()=>{mapKind=b.dataset.m;drawMap()});
   // Webcam
   drawCam(root.querySelector("#sw-wc"),pl,tr);
+  const cb=root.querySelector("#wc-cat");if(cb)cb.onclick=()=>catDialog(pl,()=>{drawCam(root.querySelector("#sw-wc"),pl,tr)});
+  const fb=root.querySelector("#wc-find");if(fb)fb.onclick=()=>findDialog(pl,()=>{drawCam(root.querySelector("#sw-wc"),pl,tr)});
   const wcs=root.querySelector("#wc-set");if(wcs)wcs.onclick=()=>camDialog(pl,()=>{drawCam(root.querySelector("#sw-wc"),pl,tr)});
   // Ferien
   if(tr.ziel)WX.ferien(root.querySelector("#sw-fer"),tr);
