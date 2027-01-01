@@ -16,6 +16,8 @@
   ["mediamarkt","MediaMarkt","📺","https://www.mediamarkt.ch","","MediaMarkt Club","Elektronik","#cc0000"],
   ["interdiscount","Interdiscount","🔌","https://www.interdiscount.ch","","Interdiscount Karte","Elektronik","#d9001b"],
   ["fust","Fust","🔧","https://www.fust.ch","","Fust Karte","Elektronik","#b3001b"],
+  ["digitec","Digitec","🖥️","https://www.digitec.ch","","Digitec Galaxus","Elektronik","#2b2b2b"],
+  ["brack","Brack.ch","📦","https://www.brack.ch","","Brack Karte","Elektronik","#e87500"],
   ["decathlon","Decathlon","🚴","https://www.decathlon.ch","","Decathlon Club","Mode & Sport","#0082c3"],
   ["newyorker","New Yorker","👕","https://www.newyorker.de/ch/","","New Yorker Karte","Mode & Sport","#1a1a1a"],
   ["campdavid","Camp David","⛵","https://www.campdavid.com","","Camp David Karte","Mode & Sport","#0b3a6b"],
