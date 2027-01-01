@@ -137,11 +137,10 @@
   el.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>{const t=el.querySelector("#"+CSS.escape(a.dataset.go));if(t){if(t.tagName==="DETAILS")t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"})}});
   bind(el,S)}
  // Modul für die Startseite
- function mini(el){if(!el)return;const S=stores(),s=st(),fav=S.filter(x=>isFav(s,x.id));
+ function mini(el){if(!el)return;const S=stores();
   el.innerHTML='<div class="ladmod"><div class="lmh">Karten an der Kasse</div>'+OWN.map(o=>{const vis=sicht(o[0]);return '<div class="lmo"><span class="lmcn">'+o[1]+' '+o[2]+'</span>'+(vis?cardBtns(S,false,o[0]):'<p class="ss" style="margin:4px 0">ausgeblendet.</p>')
    +'<div class="wlk" style="margin:4px 0 8px"><button type="button" class="chip" data-addk="'+o[0]+'">＋ Karte</button><button type="button" class="chip" data-vis="'+o[0]+'">'+(vis?"🙈 ausblenden":"👁 einblenden")+'</button></div></div>'}).join("")
-   +'<div class="lmh">Lieblingsläden</div>'+(fav.length?CATS.map(c=>[c,fav.filter(x=>(x.k||"Weitere")===c[0])]).filter(g=>g[1].length).map(g=>'<div class="lmc"><span class="lmcn">'+g[0][1]+' '+esc(g[0][0])+'</span><div class="lfav2">'+g[1].map(x=>'<span class="lf2" style="border-left:5px solid '+tc(x)+'"><a target="_blank" rel="noopener" href="'+esc(x.u)+'">'+esc(x.e)+' '+esc(x.n)+'</a>'+(SUB[x.id]?'<button type="button" data-sub="'+esc(x.id)+'" title="Tochterfirmen">▾</button>':'')+'<a target="_blank" rel="noopener" href="'+esc(akt(x))+'" title="Aktionen">🏷️</a></span>').join("")+'</div></div>').join(""):'<span class="ss">Keine Favoriten – auf der Läden-Seite mit ☆ markieren.</span>')
-   +'<div class="wlk" style="margin-top:10px"><a class="chip on" href="#laeden">Alle Läden &amp; Karten →</a></div></div>';
+   +'<div class="wlk" style="margin-top:10px"><a class="chip on" href="#laeden">Alle Läden →</a></div></div>';
   bind(el,S)}
  const root=document.getElementById("pg-laeden");
  const redraw=()=>{if(root&&!root.hidden)page(root);const m=document.getElementById("sw-laeden");if(m)mini(m)};
