@@ -1,7 +1,7 @@
 // Bereiche der App: Anlässe · Wanderungen · Ferien (jede Seite mit eigener Adresse #anlaesse #wandern #ferien)
 (function(){
- const K="events-wangen-pagenames",P=[["start","🏠","Start"],["anlaesse","🎉","Anlässe"],["wandern","🥾","Wanderungen"],["ferien","✈️","Ferien"]];
- const INTRO={start:"Wetter, Pläne und Ausflüge für Wangen an der Aare – alles, was wir ausgewählt haben, auf einen Blick.",anlaesse:"Anlässe im Umkreis von Wangen an der Aare – ohne Doppelte, filterbar nach Zeit und Distanz.",wandern:"Wanderungen im Umkreis von Wangen an der Aare – suchen, merken, planen und gemacht abhaken.",ferien:"Ferien planen: Anbieter vergleichen, Reisedaten wählen und den Endpreis berechnen."};
+ const K="events-wangen-pagenames",P=[["start","🏠","Start"],["anlaesse","🎉","Anlässe"],["kino","🎬","Kino"],["wandern","🥾","Wanderungen"],["ferien","✈️","Ferien"]];
+ const INTRO={start:"Wetter, Pläne und Ausflüge für Wangen an der Aare – alles, was wir ausgewählt haben, auf einen Blick.",kino:"Kino: aktuelle Filme mit Trailern, Festivals, Schauspieler – und ein Quiz zum Lernen.",anlaesse:"Anlässe im Umkreis von Wangen an der Aare – ohne Doppelte, filterbar nach Zeit und Distanz.",wandern:"Wanderungen im Umkreis von Wangen an der Aare – suchen, merken, planen und gemacht abhaken.",ferien:"Ferien planen: Anbieter vergleichen, Reisedaten wählen und den Endpreis berechnen."};
  let N={};try{N=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
  const nav=document.getElementById("mainnav");let cur="start";
  const nm=p=>N[p[0]]||p[2];

@@ -38,15 +38,16 @@
  // ---------- Darstellung ----------
  function render(){
   const pa=ld(KP,null),pn=pa&&pa.n||"",ev=collect(),go=ev.filter(e=>(e.me&&e.me.p)||(e.pa&&e.pa.p)),wish=ev.filter(e=>!go.includes(e)),hk=hikeList(),tr=ld(KT,{});
-  const me=myName();
+  const me=myName(),kf=ld("events-wangen-kino-w",[]);
   const sec=(t,items,more)=>items.length?'<h4 class="sh">'+t+' <small>('+items.length+')</small></h4>'+items.join("")+(more||""):"";
   root.innerHTML='<div class="pg">'
   +'<div class="card sw-hero"><h2 class="pgh">🌤️ Wetter in '+esc(WX.HOME.n)+'</h2><div id="sw-main"></div></div>'
   +'<div class="card"><h2 class="pgh">📅 Unsere Pläne</h2><p class="ss" style="margin:0 0 6px">Alles, was wir ausgewählt haben – '+(pn?'von mir'+(me?' ('+esc(me)+')':'')+' und von '+esc(pn):'von mir')+'.</p>'
-  +(ev.length||hk.length||tr.ziel?'':'<p class="ss">Noch nichts ausgewählt. Unter «Anlässe» mit ☆ Merken oder 📅 Ich gehe hin etwas hinzufügen – es erscheint hier automatisch.</p>')
+  +(ev.length||hk.length||tr.ziel||kf.length?'':'<p class="ss">Noch nichts ausgewählt. Unter «Anlässe» mit ☆ Merken oder 📅 Ich gehe hin etwas hinzufügen – es erscheint hier automatisch.</p>')
   +sec("✅ Anlässe, zu denen wir gehen",go.slice(0,12).map(e=>evItem(e,pn)),go.length>12?'<p class="ss">… und '+(go.length-12)+' weitere</p>':"")
   +sec("⭐ Gemerkte Anlässe",wish.slice(0,8).map(e=>evItem(e,pn)),wish.length>8?'<p class="ss">… und '+(wish.length-8)+' weitere</p>':"")
   +sec("🥾 Wanderungen",hk.slice(0,6).map(hikeItem),hk.length>6?'<p class="ss">… und '+(hk.length-6)+' weitere</p>':"")
+  +(kf.length?'<h4 class="sh">🎬 Gemerkte Filme <small>('+kf.length+')</small></h4><div class="sf">'+kf.map(m=>'<a class="sfc" href="#kino">'+(m.p?'<img alt="" src="https://image.tmdb.org/t/p/w185'+esc(m.p)+'">':'<span>🎬</span>')+'<b>'+esc(m.t)+'</b></a>').join('')+'</div>':'')
   +(tr.ziel?'<h4 class="sh">✈️ Ferien</h4><div class="si"><div class="sd">✈️</div><div class="sm"><div class="st">'+esc(tr.ziel)+'</div><div class="ss">'+(tr.st?esc(fr(tr.st,tr.en)):"Reisedaten noch offen")+'</div></div></div>':"")
   +'<div class="wlk"><a class="chip" href="#anlaesse" data-v="plan">📅 Mein Plan</a><a class="chip" href="#anlaesse" data-v="wish">⭐ Merkliste</a><a class="chip" href="#anlaesse" data-v="all">🔍 Alle Anlässe</a><a class="chip" href="#wandern">🥾 Wanderungen</a><a class="chip" href="#ferien">✈️ Ferien</a></div></div>'
   +'<div class="card"><h2 class="pgh">🗺️ Wetterkarten</h2><div class="seg" id="sw-mt">'+Object.keys(MAPS).map(k=>'<button class="chip'+(k===mapKind?" on":"")+'" data-m="'+k+'">'+MAPS[k][0]+'</button>').join("")+'</div><div id="sw-map" style="margin-top:10px"></div><div class="wlk"><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.mbMap(WX.HOME.lat,WX.HOME.lon))+'">meteoblue Karten</a><a class="chip" target="_blank" rel="noopener" href="'+esc(WX.windyPage(WX.HOME.lat,WX.HOME.lon,8))+'">Windy gross</a></div></div>'
@@ -79,6 +80,7 @@
  .sd{flex:0 0 46px;text-align:center;background:var(--bg);border-radius:12px;padding:5px 0;font-size:20px;line-height:1.1}.sd b{display:block;font-size:19px}.sd small{color:var(--mut);font-size:11px;text-transform:uppercase}
  .sm{min-width:0;flex:1}.st{font-weight:700}.st a{color:var(--aare2);text-decoration:none}.ss{font-size:13px;color:var(--mut)}
  .sb{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;margin:3px 4px 0 0;background:var(--bg);border:1px solid var(--line)}.sb.p{background:#2e9e6226;border-color:#2e9e6266}.sb.w{background:#f2a93b26;border-color:#f2a93b66}
+ .sf{display:flex;gap:10px;overflow-x:auto;padding:4px 0}.sfc{flex:0 0 84px;text-decoration:none;color:var(--ink);font-size:12px;text-align:center}.sfc img{width:84px;height:126px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}.sfc span{display:grid;place-items:center;width:84px;height:126px;border-radius:10px;background:var(--bg);font-size:30px}
  html[data-skin=nacht] .st a{color:#7cc7ff}`;
  document.head.appendChild(css);
  importHash().then(()=>{});
