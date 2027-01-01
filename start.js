@@ -152,8 +152,11 @@
   const s=camSrc(cur.u);
   el.innerHTML=(mine.length>1?'<div class="seg wcs">'+mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join("")+'</div>':'<div class="ss" style="margin:0 0 4px"><b>'+esc(cur.n)+'</b></div>')
    +'<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box">⛶ Vollbild</button></div>'
-   +'<div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">Webcam öffnen ↗</a></div>';
-  WX.bindFs(el);el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})}
+   +'<div class="ss" style="margin-top:4px">'+(s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft live")+'</div><div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">Webcam öffnen ↗</a></div>';
+  WX.bindFs(el);el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
+  // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
+  clearInterval(window.__camT);const im=el.querySelector("#wc-box img");
+  if(im){const base=s.u;window.__camT=setInterval(()=>{if(!document.body.contains(im)){clearInterval(window.__camT);return}if(document.hidden)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=base+(base.includes("?")?"&":"?")+"t="+Date.now()},10000)}}
  function camDialog(pl,done,pre){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   const draw=()=>{const {d,mine,cur}=camFor(pl);
    ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">📹 Webcams – '+esc(pl.n)+'</h3>'
