@@ -42,7 +42,7 @@
  const curPlace=()=>{const n=localStorage.getItem(KS);return favs().find(f=>f.n===n)||WX.HOME};
  const mapsFor=p=>({radar:["🌧️ Regenradar","rain",8,p.lat,p.lon],wind:["💨 Wind","wind",8,p.lat,p.lon],temp:["🌡️ Temperatur","temp",8,p.lat,p.lon],clouds:["☁️ Wolken","clouds",8,p.lat,p.lon],eu:["🇪🇺 Europa (Wind)","wind",4,49,10],eur:["🇪🇺 Europa (Regen)","rain",4,49,10]});
  // ---------- Anordnung (verschieben, Grösse, fixieren) – nur für diese Person auf diesem Gerät ----------
- const DEFL={wx:{w:12},salsa:{w:12},plaene:{w:6},karten:{w:6},webcams:{w:6},teilen:{w:6},fer:{w:12}};
+ const DEFL={wx:{w:12},salsa:{w:12},laeden:{w:6},plaene:{w:6},karten:{w:6},webcams:{w:6},teilen:{w:6},fer:{w:12}};
  let editOn=false,ro=null;
  const lay=()=>{const l=ld(KLY,null);return l&&l.c?l:{c:{},o:[]}};
  const lsave=l=>{try{localStorage.setItem(KLY,JSON.stringify(l))}catch(e){}};
@@ -93,8 +93,8 @@
  window.addEventListener("resize",()=>{if(!root.hidden)applyLayout()});
  // ---------- Module ein-/ausblenden, eigene Module ----------
  const KV="events-wangen-start-module",KCM="events-wangen-start-eigene",KSC="events-wangen-salsa-orte";
- const MODS=[["wx","🌤️","Wetter","Aktuelles Wetter und Prognose für den gewählten Ort"],["salsa","💃","Salsa-Anlässe","Heute und Wochenende in der Region, mit Bildern von salsa.ch und Google-Karte"],["plaene","📅","Unsere Pläne","Anlässe, Wanderungen, Filme und Ferien, die wir ausgewählt haben"],["karten","🗺️","Wetterkarten","Regenradar, Wind, Temperatur"],["webcams","📹","Webcams","Live-Bilder aus der Region"],["teilen","🤝","Teilen","Plan mit Daniela austauschen"]];
- const DEFORD=["wx","salsa","plaene","karten","webcams","fer","teilen"];
+ const MODS=[["wx","🌤️","Wetter","Aktuelles Wetter und Prognose für den gewählten Ort"],["salsa","💃","Salsa-Anlässe","Heute und Wochenende in der Region, mit Bildern von salsa.ch und Google-Karte"],["laeden","🛍️","Lieblingsläden & Karten","Karten an der Kasse zeigen, Läden mit Aktionen öffnen"],["plaene","📅","Unsere Pläne","Anlässe, Wanderungen, Filme und Ferien, die wir ausgewählt haben"],["karten","🗺️","Wetterkarten","Regenradar, Wind, Temperatur"],["webcams","📹","Webcams","Live-Bilder aus der Region"],["teilen","🤝","Teilen","Plan mit Daniela austauschen"]];
+ const DEFORD=["wx","salsa","laeden","plaene","karten","webcams","fer","teilen"];
  const vis=()=>ld(KV,{}),V=id=>vis()[id]!==false,customs=()=>{const c=ld(KCM,[]);return Array.isArray(c)?c:[]};
  const setVis=(id,on)=>{const v=vis();v[id]=on;try{localStorage.setItem(KV,JSON.stringify(v))}catch(e){}};
  function customHtml(c){return '<h2 class="pgh">🔗 '+esc(c.t)+'</h2><div class="wlk" style="margin-top:0"><a class="chip" target="_blank" rel="noopener" href="'+esc(c.u)+'">Öffnen ↗</a></div>'+(c.e?'<iframe loading="lazy" title="'+esc(c.t)+'" src="'+esc(c.u)+'" style="width:100%;height:340px;border:0;border-radius:12px;margin-top:10px;background:var(--bg)"></iframe><p class="ss">Manche Seiten erlauben kein Einbetten – dann bleibt das Feld leer und du nutzt «Öffnen».</p>':'')}
@@ -156,6 +156,7 @@
   +C("wx",'<h2 class="pgh">🌤️ Wetter in '+esc(pl.n)+'</h2><div id="sw-main"></div>',"sw-hero")
   +C("salsa",'<h2 class="pgh">💃 Salsa-Anlässe <small class="ss">heute und Wochenende</small></h2><div id="sw-salsa"></div>')
   +customs().map(c=>C(c.id,customHtml(c))).join("")
+  +C("laeden",'<h2 class="pgh">🛍️ Lieblingsläden &amp; Karten</h2><div id="sw-laeden"></div>')
   +C("plaene",'<h2 class="pgh">📅 Unsere Pläne</h2><p class="ss" style="margin:0 0 6px">Alles, was wir ausgewählt haben – '+(pn?'von mir'+(me?' ('+esc(me)+')':'')+' und von '+esc(pn):'von mir')+'.</p>'
    +(pa?'':'<p class="ss">Von Daniela ist noch kein Plan hier. Sie sendet ihren Plan unten bei «Teilen» als Link – sobald du ihn öffnest, erscheinen ihre Anlässe und Wanderungen hier.</p>')
    +(ev.length||hk.length||tr.ziel||kf.length?'':'<p class="ss">Noch nichts ausgewählt. Unter «Anlässe» mit ☆ Merken oder 📅 Ich gehe hin etwas hinzufügen – es erscheint hier automatisch.</p>')
@@ -174,6 +175,7 @@
   // Wetter
   {const m=root.querySelector("#sw-main");if(m)WX.block(m,pl,{days:7,open:false})}
   drawSalsa(root.querySelector("#sw-salsa"));
+  if(window.LAEDEN)window.LAEDEN.mini(root.querySelector("#sw-laeden"));
   // Favoriten: Temperatur in den Chips
   [WX.HOME].concat(fv).forEach(p=>{WX.forecast(p.lat,p.lon,7).then(d=>{const el=root.querySelector('.fvt[data-t="'+p.n.replace(/"/g,'\\"')+'"]');if(el&&d.current)el.textContent=WX.WMO(d.current.weather_code)[0]+" "+Math.round(d.current.temperature_2m)+"°"}).catch(()=>{})});
   root.querySelectorAll(".chip.fv").forEach(b=>b.onclick=e=>{if(e.target.dataset.x){const n=e.target.dataset.x,f=favs().filter(x=>x.n!==n);localStorage.setItem(KF,JSON.stringify(f));if(localStorage.getItem(KS)===n)localStorage.removeItem(KS);render();return}
