@@ -192,14 +192,18 @@
   ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
   ["Zermatt","Gornergrat","1653991636"],
   ["Peñíscola","Peñíscola","1709454773"],
+  ["Peñíscola","Hotel Papa Luna – Playa Norte (Skyline)","sky5406"],
   ["Paris","Eiffelturm (Chaillot)","1706619137"],
   ["Venedig","Canal Grande – San Marco","1576781099"],
   ["London","Westminster Bridge","1508415589"],
   ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
- const SEE=new Set(["1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773"]);
+ const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773"]);
  const catGone=()=>camD().cgone||[];
- const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:"https://www.windy.com/webcams/"+c[2],o:pl.n,cat:c[2],see:SEE.has(c[2])}))};
+ const SKY={"sky5406":["https://www.skylinewebcams.com/de/webcam/espana/comunidad-valenciana/castellon/peniscola.html"]};
+ const catU=i=>SKY[i]?"https://embed.skylinewebcams.com/img/"+i.slice(3)+".jpg":"https://www.windy.com/webcams/"+i;
+ const catL=i=>SKY[i]?SKY[i][0]:undefined;
+ const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:catU(c[2]),l:catL(c[2]),o:pl.n,cat:c[2],see:SEE.has(c[2])}))};
  function camFor(pl){const d=camD(),own=d.list.filter(c=>!c.o||c.o===pl.n),mine=own.concat(catFor(pl).filter(c=>!own.some(x=>camSrc(x.u)&&camSrc(x.u).u===camSrc(c.u).u)));const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine.find(c=>c.see)||mine[0]||null}}
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
@@ -246,8 +250,8 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
     +'<p class="ss" style="margin-top:8px">Gefundene Webcam? Link oder Einbettungs-Code kopieren und unter «⚙️ Auswahl» einfügen – sie bleibt gespeichert.</p>';
    box.innerHTML=h;
    const fb=box.querySelector("#fd-back");if(fb)fb.onclick=()=>{const dd=camD();dd.cgone=[];camS(dd);go()};
-   box.querySelectorAll("[data-addc]").forEach(b=>b.onclick=()=>{const dd=camD(),cid=b.dataset.addc,c=CAT.find(x=>x[2]===cid),id="w"+Date.now().toString(36);dd.cgone=(dd.cgone||[]).filter(x=>x!==cid);dd.list.push({id,n:c[1],u:"https://www.windy.com/webcams/"+cid,o:pl.n,cat:cid});dd.sel[pl.n]=id;camS(dd);go()});
-   box.querySelectorAll("[data-viewc]").forEach(b=>b.onclick=()=>{const cid=b.dataset.viewc,dd=camD();let it=camFor(pl).mine.find(x=>x.cat===cid),id=it&&it.id;if(!id){const c=CAT.find(x=>x[2]===cid);id="w"+Date.now().toString(36);dd.cgone=(dd.cgone||[]).filter(x=>x!==cid);dd.list.push({id,n:c[1],u:"https://www.windy.com/webcams/"+cid,o:pl.n,cat:cid})}dd.sel[pl.n]=id;camS(dd);ov.remove();done()});
+   box.querySelectorAll("[data-addc]").forEach(b=>b.onclick=()=>{const dd=camD(),cid=b.dataset.addc,c=CAT.find(x=>x[2]===cid),id="w"+Date.now().toString(36);dd.cgone=(dd.cgone||[]).filter(x=>x!==cid);dd.list.push({id,n:c[1],u:catU(cid),l:catL(cid),o:pl.n,cat:cid});dd.sel[pl.n]=id;camS(dd);go()});
+   box.querySelectorAll("[data-viewc]").forEach(b=>b.onclick=()=>{const cid=b.dataset.viewc,dd=camD();let it=camFor(pl).mine.find(x=>x.cat===cid),id=it&&it.id;if(!id){const c=CAT.find(x=>x[2]===cid);id="w"+Date.now().toString(36);dd.cgone=(dd.cgone||[]).filter(x=>x!==cid);dd.list.push({id,n:c[1],u:catU(cid),l:catL(cid),o:pl.n,cat:cid})}dd.sel[pl.n]=id;camS(dd);ov.remove();done()});
    box.querySelectorAll("[data-rmc]").forEach(b=>b.onclick=()=>{const dd=camD(),cid=b.dataset.rmc;dd.list=dd.list.filter(x=>x.cat!==cid);dd.cgone=(dd.cgone||[]).concat(cid);Object.keys(dd.sel).forEach(k=>{if(String(dd.sel[k])==="c"+cid)delete dd.sel[k]});camS(dd);go()})};
   ov.querySelector("#fd-go").onclick=go;ov.querySelector("#fd-q").onkeydown=e=>{if(e.key==="Enter")go()};ov.querySelector("#fd-x").onclick=()=>{ov.remove();done()};
   ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);go()}
