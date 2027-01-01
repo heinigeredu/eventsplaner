@@ -240,6 +240,7 @@ button.primary{background:var(--aare);color:#fff;border:0;border-radius:10px;pad
 <script src="place-kt.js"></script>
 <script src="wangen-data.js"></script>
 <script src="lokal-data.js"></script>
+<script src="oc-data.js"></script>
 <script src="seven-data.js"></script>
 <script>
 const PLACES={
@@ -275,6 +276,7 @@ es:["Estrich Winistorf","https://www.estri.ch/"],
 kt:["Kellertheater Wangen","https://www.kellertheater-wangen.ch/programm.html"],
 so:["SOHO Club Wangen","https://www.soho-kosmos.ch/club/programm/"],
 ko:["Kulturfabrik Kofmehl","https://kofmehl.net/"],
+oc:["Old Capitol Langenthal","https://oldcapitol.ch/events"],
 sg:["SOgenda","https://www.sogenda.ch/de/veranstaltungen"],
 tc:["Ticketcorner","https://www.ticketcorner.ch/"],
 rn:["running.life","https://running.life/de/termine/stadtlilauf-wangen-an-der-aare"]};
@@ -356,7 +358,7 @@ function ef2Rows(){if(!window.EF2)return[];let city=null;const rows=[];const CM=
   const p=line.split("|"),ds=p[0],d="20"+ds.slice(0,2)+"-"+ds.slice(2,4)+"-"+ds.slice(4,6),tm=ds.length>=10?ds.slice(6,8)+":"+ds.slice(8,10):null,k=p[1];
   rows.push([p[2],city,d,d,tm,null,CM[k[0]]||"Musik",[["ef","https://eventfrog.ch/de/p/x/x-"+p[3]+".html"]],"",k.includes("S"),p[4]?"https://res.eventfrog.net/"+p[4]:""])}
  return rows}
-function wngRows(){return (window.WNG||[]).concat(window.LOK||[]).concat(window.SEVEN||[])}
+function wngRows(){return (window.WNG||[]).concat(window.LOK||[]).concat(window.OC||[]).concat(window.SEVEN||[])}
 function efRows(){const E=window.EF;if(!E)return[];const sold=new Set(E.sold.split(","));let city=null;const rows=[];
  for(const line of E.text.split("\n")){if(!line)continue;if(line[0]==="#"){city=line.slice(1);city=CITYMAP[city]||city;continue}
   const p=line.split("|"),id=p[p.length-1],title=p.slice(1,-1).join("|"),ds=p[0];
@@ -488,7 +490,34 @@ const artKeys=a=>a.split("|").map(artNorm);
 const artHit=(e,a)=>{const t=artNorm(e.title);return artKeys(a).some(k=>t.includes(k))};
 let artistOn=new Set(),artQ="";
 let F=null,cityOn=new Set(),venueOn=new Set(),calMonth=null;
-const VENUES=[["ko","Kofmehl Solothurn"],["ku","KUFA Lyss"],["es","Estrich Winistorf"],["kt","Kellertheater Wangen"],["so","SOHO Club Wangen"]];
+const VENUES=[["ko","Kofmehl Solothurn"],["ku","KUFA Lyss"],["es","Estrich Winistorf"],["kt","Kellertheater Wangen"],["so","SOHO Club Wangen"],["oc","Old Capitol Langenthal"]];
+// Eigene Lokale (im Browser gespeichert)
+const CVKEY="ev_custom_venues";
+function cvLoad(){try{return JSON.parse(localStorage.getItem(CVKEY)||"[]")}catch(e){return[]}}
+function cvSave(a){localStorage.setItem(CVKEY,JSON.stringify(a))}
+function cvSync(){cvLoad().forEach(v=>{if(!SRC[v.k])SRC[v.k]=[v.n,v.u||"https://www.google.com/search?q="+encodeURIComponent(v.n)]})}
+cvSync();
+function allVenues(){return VENUES.concat(cvLoad().map(v=>[v.k,v.n]))}
+function cvDialog(){
+ const old=document.getElementById("cvbox");if(old){old.remove();return}
+ const box=document.createElement("div");box.id="cvbox";
+ box.style.cssText="flex-basis:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;margin-top:6px";
+ const mine=cvLoad();
+ box.innerHTML='<b>Weiteres Lokal / Veranstaltungsort hinzufügen</b>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input id="cvn" placeholder="Name des Lokals, z. B. Schlachthaus Bern" style="flex:2;min-width:200px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit"><input id="cvo" placeholder="Ort (optional)" style="flex:1;min-width:120px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input id="cvu" placeholder="Programm-Webseite (https://…)" style="flex:1;min-width:240px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit"><button class="chip" id="cvs">🔎 Im Web suchen</button></div>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip on" id="cvok">Hinzufügen</button><button class="chip" id="cvask">📋 Anfrage für Claude kopieren</button><button class="link" id="cvx">schliessen</button></div>'
+ +'<p class="note" style="margin:8px 0 0">Ein hinzugefügtes Lokal erscheint als Filter und verlinkt auf seine Programmseite. Damit seine Anlässe auch in der Liste erscheinen, den Text mit «Anfrage für Claude kopieren» im Chat einfügen – dann wird das Programm eingelesen und verknüpft.</p>'
+ +(mine.length?'<div style="margin-top:8px"><small>Eigene Lokale:</small> '+mine.map(v=>'<span class="chip" style="padding:3px 10px">'+esc(v.n)+' <a href="'+esc(v.u||"#")+'" target="_blank" rel="noopener">↗</a> <button class="link" data-del="'+esc(v.k)+'" title="entfernen">✕</button></span>').join(" ")+'</div>':'');
+ $("venues").appendChild(box);
+ const val=id=>$(id).value.trim();
+ $("cvs").onclick=()=>{const n=val("cvn");if(!n){$("cvn").focus();return}window.open("https://www.google.com/search?q="+encodeURIComponent(n+" "+val("cvo")+" Programm Veranstaltungen"),"_blank","noopener")};
+ $("cvask").onclick=()=>{const t="Bitte nimm dieses Lokal in den Eventsplaner auf: "+val("cvn")+(val("cvo")?" ("+val("cvo")+")":"")+(val("cvu")?", Programm: "+val("cvu"):"")+". Lies das Programm ein und verknüpfe es mit den Anlässen.";navigator.clipboard.writeText(t).then(()=>{$("cvask").textContent="✓ kopiert"},()=>prompt("Text kopieren:",t))};
+ $("cvok").onclick=()=>{const n=val("cvn");let u=val("cvu");if(!n){$("cvn").focus();return}if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+  const a=cvLoad();if(a.some(v=>v.n.toLowerCase()===n.toLowerCase()))return;a.push({k:"cv"+Date.now().toString(36),n:n,u:u,o:val("cvo")});cvSave(a);cvSync();render()};
+ $("cvx").onclick=()=>box.remove();
+ box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{cvSave(cvLoad().filter(v=>v.k!==b.dataset.del));venueOn.delete(b.dataset.del);render()});
+}
 function apply(){F={from:$("from").value,to:$("to").value,t1:$("t1").value,t2:$("t2").value,km:$("km").value,origin:$("origin").value,q:$("q").value,sort:$("sort").value,parts:[...partOn],cats:[...catOn],cities:[...cityOn],venues:[...venueOn],cantons:[...cantonOn],artists:[...artistOn],sold:$("sold").checked};render()}
 function pass(e,ignoreDate,noVenue,noArt){
  const from=F.from,to=F.to,w1=toMin(F.t1),w2=toMin(F.t2),max=+F.km,q=F.q.trim().toLowerCase();
@@ -528,8 +557,9 @@ function render(){
  $("cities").querySelectorAll("button.chip").forEach(b=>b.onclick=()=>{const c=b.dataset.c;cityOn.has(c)?cityOn.delete(c):cityOn.add(c);apply()});
  const clr=$("cityclr");if(clr)clr.onclick=()=>{cityOn.clear();apply()};
  {const vc={};base.filter(e=>!(F.sold&&e.sold)).forEach(e=>e.src.forEach(x=>{vc[x.k]=(vc[x.k]||0)+1}));
-  $("venues").innerHTML=VENUES.map(v=>'<button class="chip'+(venueOn.has(v[0])?' on':'')+'" data-v="'+v[0]+'">'+esc(v[1])+' <small>'+(vc[v[0]]||0)+'</small></button>').join("")+(venueOn.size?'<button class="link" id="venclr">alle Lokale</button>':'');
-  $("venues").querySelectorAll("button.chip").forEach(b=>b.onclick=()=>{const c=b.dataset.v;venueOn.has(c)?venueOn.delete(c):venueOn.add(c);apply()});
+  $("venues").innerHTML=allVenues().map(v=>'<button class="chip'+(venueOn.has(v[0])?' on':'')+'" data-v="'+v[0]+'">'+esc(v[1])+' <small>'+(vc[v[0]]||0)+'</small></button>').join("")+(venueOn.size?'<button class="link" id="venclr">alle Lokale</button>':'')+'<button class="chip alt" id="venadd">＋ Lokal hinzufügen</button>';
+  $("venadd").onclick=cvDialog;
+  $("venues").querySelectorAll("button.chip[data-v]").forEach(b=>b.onclick=()=>{const c=b.dataset.v;venueOn.has(c)?venueOn.delete(c):venueOn.add(c);apply()});
   const vcl=$("venclr");if(vcl)vcl.onclick=()=>{venueOn.clear();apply()}}
  {const all=ARTISTS_STD.concat(ARTX.filter(x=>!ARTISTS_STD.includes(x)));const pool=base.filter(e=>pass(e,false,false,true));
   const cn={};all.forEach(a=>{cn[a]=pool.filter(e=>artHit(e,a)).length});
