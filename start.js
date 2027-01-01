@@ -195,17 +195,18 @@
   ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
   ["Zermatt","Gornergrat","1653991636"],
   ["Peñíscola","Hotel Papa Luna – Playa Norte (live)","sky5406"],
-  ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Playa Norte – Castell del Papa Luna","1629234914"],["Peñíscola","Peñíscola – Stadt & Meer","1206064909"],
+  ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Peñíscola – Castell & Playa Norte (Tourismus)","cvPenyiscola"],["Peñíscola","Vinaròs – Meer (Tourismus)","cvVinaros"],["Peñíscola","Sant Mateu – Plaça Major (Tourismus)","cvSantMateu"],["Peñíscola","Alcossebre – Hafen (Tourismus)","cvAlcossebre"],["Peñíscola","Playa Norte – Castell del Papa Luna","1629234914"],["Peñíscola","Peñíscola – Stadt & Meer","1206064909"],
   ["Paris","Eiffelturm (Chaillot)","1706619137"],
   ["Venedig","Canal Grande – San Marco","1576781099"],
   ["London","Westminster Bridge","1508415589"],
   ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
- const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","1629234914","1206064909"]);
+ const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","1629234914","1206064909","cvPenyiscola","cvVinaros","cvSantMateu","cvAlcossebre"]);
  const catGone=()=>camD().cgone||[];
  const SKY={"sky5406":["https://www.servigroup.com/es/hotel-papa-luna-peniscola/webcam-peniscola/"]};
- const catU=i=>SKY[i]?"https://embed.skylinewebcams.com/img/"+i.slice(3)+".jpg":"https://www.windy.com/webcams/"+i;
- const catL=i=>SKY[i]?SKY[i][0]:undefined;
+ const CV={"cvPenyiscola":"es/castello-castellon/peniscola-peniscola/webcams/peniscola-1","cvVinaros":"es/castello-castellon/vinaros/webcams/vinaros-2","cvSantMateu":"es/castello-castellon/sant-mateu/webcams/sant-mateu-1","cvAlcossebre":"es/castello-castellon/alcala-de-xivert-alcossebre/webcams/alcala-de-xivert-alcossebre-1"};
+ const catU=i=>CV[i]?"https://streaming.comunitatvalenciana.com/static/"+i.slice(2)+"/webcam_mini.png":SKY[i]?"https://embed.skylinewebcams.com/img/"+i.slice(3)+".jpg":"https://www.windy.com/webcams/"+i;
+ const catL=i=>CV[i]?"https://www.comunitatvalenciana.com/"+CV[i]:SKY[i]?SKY[i][0]:undefined;
  const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:catU(c[2]),l:catL(c[2]),o:pl.n,cat:c[2],see:SEE.has(c[2])}))};
  const WCEU={"Peñíscola":[["Peñíscola – Avinguda del Papa Luna","26315-peniscola-avinguda-del-papa-luna","4"],["Peñíscola – Beach","25948-peniscola-beach","1"],["Peñíscola – North Beach","26742-peniscola-north-beach","3"],["Peñíscola – Beach (2)","7542-peniscola-beach","4"],["Peñíscola – Hotel Castillo","36118-peniscola-hotel-castillo-de-peniscola","4"],["Vinaròs – Beach","27789-vinaros-beach","9"],["Alcossebre","27791-alcala-de-xivert-alcossebre","20"],["Alcossebre – Carregador Beach","34309-alcossebre-carregador-beach","21"],["Sant Mateu – Plaça Major","26331-sant-mateu-placa-major","21"],["La Sénia","8811-la-senia","21"],["Xert – Panoramic view","17242-xert-panoramic-view","6"]]};
  const wceuFor=pl=>{const k=Object.keys(WCEU).find(x=>mt(x,pl.n));return k?WCEU[k]:[]};
