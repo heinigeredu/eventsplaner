@@ -424,7 +424,7 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";const on0=
  .wth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
  .wth .wtf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.5}
  .wth.on{border-color:var(--pri,#0f7f87);box-shadow:0 0 0 2px var(--pri,#0f7f87)}
- .wth .cstar{position:absolute;right:1px;top:0;margin:0;z-index:2;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;font-size:12px;opacity:1;padding:0 2px}
+ .wth .cstar{position:absolute;right:0;top:0;margin:0;z-index:2;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;font-size:15px;line-height:1;opacity:1;padding:4px 5px 8px 8px}.wth .cstar:hover{transform:scale(1.2)}
 
  .cstar{margin-left:8px;font-size:16px;line-height:1;opacity:.75;padding:2px}.chip.on .cstar{opacity:1}.cstar:hover{opacity:1}
  .wlive{display:flex;justify-content:center;margin-top:8px;text-decoration:none;font-weight:700;padding:10px 14px}
