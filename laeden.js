@@ -33,7 +33,11 @@
  const stores=()=>{const s=st();return DEF.map(d=>({id:d[0],n:d[1],e:d[2],u:d[3],a:d[4],c:d[5],k:d[6],col:d[7]})).concat((s.custom||[]).map(c=>Object.assign({cu:1,k:"Weitere",col:"#0e7c86"},c))).filter(x=>!(s.hide||[]).includes(x.id))};
  const isFav=(s,id)=>s.fav[id]!==false;
  const cards=()=>{const c=ld(KC,[]);return Array.isArray(c)?c:[]};
- const sicht=()=>ld(KV,true)!==false;
+ const OWN=[["wir","👫","Unsere Karten"],["beat","🧔","Beats Karten"],["daniela","👩","Danielas Karten"]];
+ const ownOf=c=>c.o||"wir";
+ const mine=o=>cards().filter(c=>ownOf(c)===o);
+ const sicht=o=>{const v=ld(KV,{});return typeof v==="boolean"?v:v[o||"wir"]!==false};
+ const setSicht=(o,b)=>{let v=ld(KV,{});if(typeof v==="boolean"){const a=v;v={wir:a,beat:a,daniela:a}}v[o]=b;sv(KV,v)};
  const LOGO=s=>{try{return "https://www.google.com/s2/favicons?sz=64&domain="+encodeURIComponent(new URL(s.u).hostname)}catch(e){return ""}};
  const tc=s=>s.col||"#0e7c86";
  const dark=c=>{const n=parseInt(String(c).replace("#",""),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return "#"+[r,g,b].map(x=>Math.round(x*.72).toString(16).padStart(2,"0")).join("")};
@@ -68,8 +72,8 @@
   const url=cv.toDataURL("image/jpeg",.85);let code=null;
   if(window.BarcodeDetector){try{const det=new BarcodeDetector();const r=await det.detect(cv);if(r&&r[0])code={v:r[0].rawValue,f:r[0].format}}catch(e){}}
   return{url,code}}
- function cardDialog(c,pre){const isNew=!c;c=Object.assign({id:"k"+Date.now().toString(36),st:pre||"",n:"",num:"",t:"c128",img:""},c||{});const S=stores();
-  const m=modal('<h3 style="margin:0 0 8px">'+(isNew?"＋ Karte hinzufügen":"✎ Karte bearbeiten")+'</h3><label>Laden</label><select id="ks">'+S.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===c.st?" selected":"")+'>'+esc(s.e+" "+s.n)+'</option>').join("")+'<option value="">Anderer Laden …</option></select>'
+ function cardDialog(c,pre,owner){const isNew=!c;c=Object.assign({id:"k"+Date.now().toString(36),st:pre||"",n:"",num:"",t:"c128",img:"",o:owner||"wir"},c||{});const S=stores();
+  const m=modal('<h3 style="margin:0 0 8px">'+(isNew?"＋ Karte hinzufügen":"✎ Karte bearbeiten")+'</h3><label>Laden</label><select id="ks">'+S.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===c.st?" selected":"")+'>'+esc(s.e+" "+s.n)+'</option>').join("")+'<option value="">Anderer Laden …</option></select><label style="margin-top:6px">Wem gehört die Karte?</label><select id="ko">'+OWN.map(o=>'<option value="'+o[0]+'"'+(ownOf(c)===o[0]?" selected":"")+'>'+o[1]+" "+o[2]+'</option>').join("")+'</select>'
    +'<label style="margin-top:6px">Name der Karte</label><input id="kn" value="'+esc(c.n)+'" placeholder="z. B. Supercard">'
    +'<label style="margin-top:6px">Kartennummer</label><input id="knum" inputmode="numeric" value="'+esc(c.num)+'" placeholder="Nummer unter dem Strichcode">'
    +'<label style="margin-top:6px">Darstellung</label><select id="kt"><option value="c128">Strichcode (Code 128 – für die meisten Karten)</option><option value="ean13">Strichcode EAN-13 (13 Ziffern)</option><option value="foto">Nur Foto (z. B. QR-Code)</option></select>'
@@ -92,7 +96,7 @@
    if(t==="ean13"&&!ean13(num.replace(/\s+/g,""))){m.q("#kmsg").textContent="Diese Nummer ist kein gültiger EAN-13-Code – nimm «Code 128».";return}
    if(t==="c128"&&!c128(num)){m.q("#kmsg").textContent="Die Nummer enthält Zeichen, die ein Strichcode nicht kann.";return}
    if(t==="foto"&&!img){m.q("#kmsg").textContent="Für «Nur Foto» bitte ein Bild wählen.";return}
-   const nc=Object.assign(c,{st:m.q("#ks").value,n,num,t,img}),all=cards().filter(x=>x.id!==c.id);all.push(nc);if(sv(KC,all)){done();changed()}}}
+   const nc=Object.assign(c,{st:m.q("#ks").value,n,num,t,img,o:m.q("#ko").value}),all=cards().filter(x=>x.id!==c.id);all.push(nc);if(sv(KC,all)){done();changed()}}}
  // ---------- Karte an der Kasse zeigen ----------
  let wl=null;
  async function showCard(id){const c=cards().find(x=>x.id===id);if(!c)return;const s=stores().find(x=>x.id===c.st),bc=barcodeSvg(c,150);
@@ -106,25 +110,26 @@
  // ---------- Darstellung ----------
  function tile(s,fav){const sub=SUB[s.id];return '<div class="ltile" style="background:linear-gradient(135deg,'+tc(s)+','+dark(tc(s))+')"><div class="lt1">'+icon(s)+'<b>'+esc(s.n)+'</b><button type="button" class="lfav" data-f="'+esc(s.id)+'" title="Favorit">'+(fav?"⭐":"☆")+'</button></div>'
   +'<div class="wlk" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="'+esc(s.u)+'">Öffnen ↗</a><a class="chip" target="_blank" rel="noopener" href="'+esc(akt(s))+'">🏷️ Aktionen</a>'+(sub?'<button type="button" class="chip" data-sub="'+esc(s.id)+'">▾ Töchter</button>':'')+'<button type="button" class="chip" data-c="'+esc(s.id)+'">💳 Karte +</button><button type="button" class="chip lrm" data-rm="'+esc(s.id)+'" title="Ausblenden">✕</button></div></div>'}
- function cardBtns(S,edit){const C=cards();if(!C.length)return '<p class="ss">Noch keine Karte gespeichert.</p>';
+ function cardBtns(S,edit,o){const C=mine(o);if(!C.length)return '<p class="ss">Noch keine Karte gespeichert.</p>';
   return '<div class="lcards">'+C.map(c=>{const s=S.find(x=>x.id===c.st);return '<div class="lcard"><button type="button" class="lcb" data-k="'+esc(c.id)+'" style="background:'+(c.img&&c.t==="foto"?'linear-gradient(#0006,#000a),url('+c.img+') center/cover':'linear-gradient(135deg,'+(s?tc(s):"#c2410c")+','+dark(s?tc(s):"#c2410c")+')')+'"><span>'+esc(s?s.e:"💳")+'</span><b>'+esc(c.n)+'</b><small>'+(c.t==="foto"?"Foto":"Code")+'</small></button>'+(edit?'<button type="button" class="chip" data-ke="'+esc(c.id)+'">✎</button>':'')+'</div>'}).join("")+'</div>'}
  function bind(el,S){
   el.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>subDialog(S.find(x=>x.id===b.dataset.sub)));
   el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>cardDialog(null,b.dataset.c));
+  el.querySelectorAll("[data-addk]").forEach(b=>b.onclick=()=>cardDialog(null,"",b.dataset.addk));
+  el.querySelectorAll("[data-vis]").forEach(b=>b.onclick=()=>{setSicht(b.dataset.vis,!sicht(b.dataset.vis));changed()});
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>showCard(b.dataset.k));
   el.querySelectorAll("[data-ke]").forEach(b=>b.onclick=()=>cardDialog(cards().find(x=>x.id===b.dataset.ke)));
   el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const s=st();s.fav[b.dataset.f]=!isFav(s,b.dataset.f);sv(K,s);changed()});
   el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{if(!confirm("Laden ausblenden? (Unter «Ausgeblendete zurückholen» wieder einblendbar)"))return;const s=st();s.hide=(s.hide||[]).concat(b.dataset.rm);sv(K,s);changed()});
-  const v=el.querySelector("[data-vis]");if(v)v.onclick=()=>{sv(KV,!sicht());changed()};
-  const a=el.querySelector("[data-addk]");if(a)a.onclick=()=>cardDialog(null);const as=el.querySelector("[data-adds]");if(as)as.onclick=storeDialog;
+  const as=el.querySelector("[data-adds]");if(as)as.onclick=storeDialog;
   const rs=el.querySelector("[data-restore]");if(rs)rs.onclick=()=>{const s=st();s.hide=[];sv(K,s);changed()}}
  // volle Seite
- function page(el){const S=stores(),s=st(),vis=sicht(),C=cards(),open=ld("events-wangen-laeden-zu",{});
+ function page(el){const S=stores(),s=st(),C=cards(),open=ld("events-wangen-laeden-zu",{});
   const groups=CATS.map(c=>[c,S.filter(x=>(x.k||"Weitere")===c[0])]).filter(g=>g[1].length);
   el.innerHTML='<div class="pg ladpg">'
-   +'<div class="ladnav">'+'<a class="chip" data-go="lk-karten">💳 Karten <small>'+C.length+'</small></a>'+groups.map(g=>'<a class="chip" data-go="lk-'+esc(g[0][0])+'">'+g[0][1]+' '+esc(g[0][0])+' <small>'+g[1].length+'</small></a>').join("")+'</div>'
-   +'<div class="card ladhero" id="lk-karten"><h2 class="pgh">💳 Meine Karten</h2><p class="ss" style="margin:0 0 8px">Antippen = Karte gross an der Kasse zeigen. 🔒 Nummern und Fotos bleiben nur auf diesem Gerät – nicht im Internet und nicht bei GitHub.</p>'
-   +'<div class="wlk" style="margin:0 0 8px"><button type="button" class="chip on" data-addk="1">＋ Karte hinzufügen</button><button type="button" class="chip" data-vis="1">'+(vis?"🙈 Karten ausblenden":"👁 Karten einblenden")+'</button></div>'+(vis?cardBtns(S,true):'<p class="ss">Karten sind ausgeblendet.</p>')+'</div>'
+   +'<div class="ladnav">'+OWN.map(o=>'<a class="chip" data-go="lk-k-'+o[0]+'">'+o[1]+' '+o[2].replace(" Karten","")+' <small>'+mine(o[0]).length+'</small></a>').join("")+groups.map(g=>'<a class="chip" data-go="lk-'+esc(g[0][0])+'">'+g[0][1]+' '+esc(g[0][0])+' <small>'+g[1].length+'</small></a>').join("")+'</div>'
+   +OWN.map((o,i)=>{const vis=sicht(o[0]);return '<div class="card ladhero lown-'+o[0]+'" id="lk-k-'+o[0]+'"><h2 class="pgh">'+o[1]+' '+o[2]+'</h2>'+(i===0?'<p class="ss" style="margin:0 0 8px">Antippen = Karte gross an der Kasse zeigen. 🔒 Nummern und Fotos bleiben nur auf diesem Gerät – nicht im Internet und nicht bei GitHub. Jeder Bereich ist getrennt: «Unsere» für gemeinsame Karten, dazu je ein eigener Bereich für Beat und Daniela.</p>':'')
+   +'<div class="wlk" style="margin:0 0 8px"><button type="button" class="chip on" data-addk="'+o[0]+'">＋ Karte hinzufügen</button><button type="button" class="chip" data-vis="'+o[0]+'">'+(vis?"🙈 ausblenden":"👁 einblenden")+'</button></div>'+(vis?cardBtns(S,true,o[0]):'<p class="ss">Karten sind ausgeblendet.</p>')+'</div>'}).join("")
    +'<div class="card"><h2 class="pgh">🛍️ Läden</h2><div class="wlk" style="margin:0 0 6px"><button type="button" class="chip on" data-adds="1">＋ Laden hinzufügen</button>'+((s.hide||[]).length?'<button type="button" class="chip" data-restore="1">↺ Ausgeblendete zurückholen ('+s.hide.length+')</button>':'')+'</div>'
    +'<p class="ss" style="margin:0 0 8px">⭐ = Favorit (erscheint auf der Startseite) · 🏷️ Aktionen = Angebotsseite oder Suche danach · 💳 Karte + = Karte zu diesem Laden speichern.</p>'
    +groups.map(g=>'<details class="ladcat" id="lk-'+esc(g[0][0])+'" data-cat="'+esc(g[0][0])+'"'+(open[g[0][0]]?"":" open")+'><summary><span>'+g[0][1]+'</span> <b>'+esc(g[0][0])+'</b> <small>'+g[1].length+'</small></summary><div class="ltiles">'+g[1].map(x=>tile(x,isFav(s,x.id))).join("")+'</div></details>').join("")+'</div></div>';
@@ -132,9 +137,9 @@
   el.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>{const t=el.querySelector("#"+CSS.escape(a.dataset.go));if(t){if(t.tagName==="DETAILS")t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"})}});
   bind(el,S)}
  // Modul für die Startseite
- function mini(el){if(!el)return;const S=stores(),s=st(),fav=S.filter(x=>isFav(s,x.id)),vis=sicht();
-  el.innerHTML='<div class="ladmod"><div class="lmh">Karten an der Kasse</div>'+(vis?cardBtns(S,false):'<p class="ss" style="margin:4px 0">Karten ausgeblendet.</p>')
-   +'<div class="wlk" style="margin:6px 0 10px"><button type="button" class="chip" data-addk="1">＋ Karte</button><button type="button" class="chip" data-vis="1">'+(vis?"🙈 ausblenden":"👁 einblenden")+'</button></div>'
+ function mini(el){if(!el)return;const S=stores(),s=st(),fav=S.filter(x=>isFav(s,x.id));
+  el.innerHTML='<div class="ladmod"><div class="lmh">Karten an der Kasse</div>'+OWN.map(o=>{const vis=sicht(o[0]);return '<div class="lmo"><span class="lmcn">'+o[1]+' '+o[2]+'</span>'+(vis?cardBtns(S,false,o[0]):'<p class="ss" style="margin:4px 0">ausgeblendet.</p>')
+   +'<div class="wlk" style="margin:4px 0 8px"><button type="button" class="chip" data-addk="'+o[0]+'">＋ Karte</button><button type="button" class="chip" data-vis="'+o[0]+'">'+(vis?"🙈 ausblenden":"👁 einblenden")+'</button></div></div>'}).join("")
    +'<div class="lmh">Lieblingsläden</div>'+(fav.length?CATS.map(c=>[c,fav.filter(x=>(x.k||"Weitere")===c[0])]).filter(g=>g[1].length).map(g=>'<div class="lmc"><span class="lmcn">'+g[0][1]+' '+esc(g[0][0])+'</span><div class="lfav2">'+g[1].map(x=>'<span class="lf2" style="border-left:5px solid '+tc(x)+'"><a target="_blank" rel="noopener" href="'+esc(x.u)+'">'+esc(x.e)+' '+esc(x.n)+'</a>'+(SUB[x.id]?'<button type="button" data-sub="'+esc(x.id)+'" title="Tochterfirmen">▾</button>':'')+'<a target="_blank" rel="noopener" href="'+esc(akt(x))+'" title="Aktionen">🏷️</a></span>').join("")+'</div></div>').join(""):'<span class="ss">Keine Favoriten – auf der Läden-Seite mit ☆ markieren.</span>')
    +'<div class="wlk" style="margin-top:10px"><a class="chip on" href="#laeden">Alle Läden &amp; Karten →</a></div></div>';
   bind(el,S)}
@@ -158,7 +163,7 @@
  .ladnav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;position:sticky;top:0;z-index:4;background:var(--bg)}.ladnav a.chip{cursor:pointer;text-decoration:none;white-space:nowrap}.ladnav small{opacity:.7}
  details.ladcat{border-top:1px solid var(--line);padding:8px 0}details.ladcat>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:16px;padding:4px 0}details.ladcat>summary::-webkit-details-marker{display:none}details.ladcat>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .2s}details.ladcat:not([open])>summary::after{transform:rotate(-90deg)}
  details.ladcat>summary span{font-size:22px}details.ladcat>summary small{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mut)}details.ladcat .ltiles{margin-top:8px}
- .lmc{margin:0 0 8px}.lmcn{display:block;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:3px}
+ .lmo{margin:0 0 6px;padding-bottom:6px;border-bottom:1px dashed var(--line)}.lmc{margin:0 0 8px}.lmcn{display:block;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:3px}
 
  .ltile{border:0!important;color:#fff;box-shadow:0 3px 10px #0003}.ltile .lt1 b{color:#fff}.ltile .chip{background:#ffffff26!important;color:#fff!important;border:1px solid #ffffff55!important}.ltile .chip.lrm{opacity:.8}.ltile .lfav{filter:drop-shadow(0 1px 2px #0006)}
  .lcard>.chip{align-self:center;padding:8px 10px;min-width:0}
