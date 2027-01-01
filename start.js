@@ -131,7 +131,8 @@
 
  // ---------- Webcam-Fenster (gewählte Webcams werden gemerkt und sind sofort aktiv) ----------
  const CAMH=330,KW="events-wangen-webcams";
- const camD=()=>{const d=ld(KW,null);return d&&Array.isArray(d.list)?d:{list:[],sel:{}}};
+ const CAM0=[{id:"d-wangen",n:"Wangen an der Aare",u:"https://webcams.meteonews.net/webcams/standard/640x480/11370.jpg",o:"Wangen an der Aare"}];
+ const camD=()=>{let d=ld(KW,null);if(!(d&&Array.isArray(d.list)))d={list:[],sel:{}};if(!d.seeded){d.list=CAM0.filter(c=>!d.list.some(x=>x.id===c.id)).concat(d.list);d.seeded=1;try{localStorage.setItem(KW,JSON.stringify(d))}catch(e){}}return d};
  const camS=d=>{try{localStorage.setItem(KW,JSON.stringify(d))}catch(e){}};
  const camSrc=u=>{u=String(u||"").trim();if(!/^https?:\/\//i.test(u))return null;let m;
   if(/\.(jpe?g|png|gif|webp)(\?|#|$)/i.test(u))return{t:"img",u};
