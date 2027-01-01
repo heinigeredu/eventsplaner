@@ -149,7 +149,7 @@
   const C=(id,inner,cls)=>!V(id)?"":'<div class="card'+(cls?" "+cls:"")+'" data-id="'+id+'"><div class="cin">'+inner+'</div></div>';
   const sec=(t,items,more)=>items.length?'<h4 class="sh">'+t+' <small>('+items.length+')</small></h4>'+items.join("")+(more||""):"";
   const chipF=(p,home)=>'<button type="button" class="chip fv'+(p.n===pl.n?" on":"")+'" data-p="'+esc(p.n)+'"><span class="fvn">'+(home?"🏠 ":"")+esc(p.n)+'</span> <span class="fvt" data-t="'+esc(p.n)+'"></span>'+(home?"":'<i class="fvx" data-x="'+esc(p.n)+'" title="Entfernen">✕</i>')+'</button>';
-  root.innerHTML='<div class="swtop"><span class="fl">⭐ Orte</span>'+chipF(WX.HOME,true)+fv.map(p=>chipF(p,false)).join("")+'<button type="button" class="chip" id="sw-addp">＋ Ort</button>'
+  root.innerHTML='<div class="swtop"><span class="fl">⭐ Orte</span>'+chipF(WX.HOME,true)+fv.map(p=>chipF(p,false)).join("")+'<button type="button" class="chip" id="sw-addp">＋ Ort / ✕</button>'
   +'<span class="swbar"><button type="button" class="chip" id="sw-mods">🧩 Module</button><button type="button" class="chip'+(editOn?" on":"")+'" id="sw-edit">'+(editOn?"✓ Fertig":"↔️ Anordnen")+'</button>'+(editOn?'<button type="button" class="chip" id="sw-lrs">↺ Zurücksetzen</button>':'')+'</span>'
   +(editOn?'<div class="ss swhint">Am «⠿ Verschieben» ziehen · Ecke unten rechts = Grösse · 📌 = fixieren (bleibt genau dort) · ✕ = Modul ausblenden (wieder einblenden unter «🧩 Module»). Die Module rücken ohne Lücken zusammen. Das gilt nur für dich auf diesem Gerät – Daniela kann es anders anordnen.</div>':'')+'</div>'
   +'<div class="pg swg">'
@@ -181,7 +181,16 @@
   root.querySelectorAll(".chip.fv").forEach(b=>b.onclick=e=>{if(e.target.dataset.x){const n=e.target.dataset.x,f=favs().filter(x=>x.n!==n);localStorage.setItem(KF,JSON.stringify(f));if(localStorage.getItem(KS)===n)localStorage.removeItem(KS);render();return}
    const n=b.dataset.p;if(n===WX.HOME.n)localStorage.removeItem(KS);else localStorage.setItem(KS,n);render()});
   // Hinzufügen / Anordnen
-  root.querySelector("#sw-addp").onclick=async()=>{const n=prompt("Ort hinzufügen (z. B. Thun, Biel, Luzern):");if(!n||!n.trim())return;const g=await WX.geo(n.trim());if(!g){toast("Ort «"+n.trim()+"» nicht gefunden.");return}const nm=g.n.split(",")[0],f=favs();if(!f.some(x=>x.n===nm))f.push({n:nm,lat:g.lat,lon:g.lon});localStorage.setItem(KF,JSON.stringify(f));localStorage.setItem(KS,nm);render()};
+  root.querySelector("#sw-addp").onclick=()=>{const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
+   const draw=()=>{const f=favs();ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">⭐ Orte verwalten</h3>'
+    +'<div class="lsub" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>🏠 '+esc(WX.HOME.n)+'</span><span class="ss">Heimatort</span></div>'
+    +f.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(p.n)+'</b><button type="button" class="chip" data-x="'+esc(p.n)+'" title="Entfernen">✕ entfernen</button></div>').join("")
+    +'<h4 style="margin:14px 0 6px">＋ Ort hinzufügen</h4><input id="pl-n" placeholder="z. B. Thun, Biel, Luzern, Peñíscola" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><div id="pl-m" class="ss" style="min-height:18px;margin-top:4px"></div>'
+    +'<div class="wlk"><button type="button" class="chip on" id="pl-add">Hinzufügen</button><button type="button" class="chip" id="pl-ok">Fertig</button></div></div>';
+    ov.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const n=b.dataset.x;localStorage.setItem(KF,JSON.stringify(favs().filter(x=>x.n!==n)));if(localStorage.getItem(KS)===n)localStorage.removeItem(KS);draw()});
+    const add=async()=>{const i=ov.querySelector("#pl-n"),n=i.value.trim();if(!n)return;ov.querySelector("#pl-m").textContent="Suche …";const g=await WX.geo(n);if(!g){ov.querySelector("#pl-m").textContent="Ort «"+n+"» nicht gefunden.";return}const nm=g.n.split(",")[0],f2=favs();if(!f2.some(x=>x.n===nm))f2.push({n:nm,lat:g.lat,lon:g.lon});localStorage.setItem(KF,JSON.stringify(f2));localStorage.setItem(KS,nm);draw()};
+    ov.querySelector("#pl-add").onclick=add;ov.querySelector("#pl-n").onkeydown=e=>{if(e.key==="Enter")add()};ov.querySelector("#pl-ok").onclick=()=>{ov.remove();render()}};
+   ov.onclick=e=>{if(e.target===ov){ov.remove();render()}};document.body.appendChild(ov);draw()};
   root.querySelector("#sw-mods").onclick=openMods;
   root.querySelector("#sw-edit").onclick=()=>{editOn=!editOn;render()};
   const rs=root.querySelector("#sw-lrs");if(rs)rs.onclick=()=>{if(confirm("Anordnung auf Standard zurücksetzen?")){localStorage.removeItem(KLY);render()}};
