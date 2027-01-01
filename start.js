@@ -185,15 +185,15 @@
  function camFor(pl){const d=camD(),own=d.list.filter(c=>!c.o||c.o===pl.n),mine=own.concat(catFor(pl).filter(c=>!own.some(x=>camSrc(x.u)&&camSrc(x.u).u===camSrc(c.u).u)));const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine[0]||null}}
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
-  const op0=document.getElementById("wc-open");if(op0)op0.innerHTML="";
+  const op0=document.getElementById("wc-open");if(op0)op0.innerHTML="";const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
   if(!cur){el.innerHTML='<p class="ss" style="margin:4px 0 8px">Noch keine Webcam für '+esc(pl.n)+'. Such dir eine aus, kopiere ihren Link und füge sie unter «⚙️ Auswahl» ein – sie bleibt gespeichert und ist beim nächsten Mal gleich aktiv.</p><div class="wlk"><button type="button" class="chip on" id="wc-add">＋ Webcam hinzufügen</button><a class="chip" target="_blank" rel="noopener" href="'+esc(q(pl.n))+'">🔎 Webcam '+esc(pl.n)+' suchen ↗</a><a class="chip" target="_blank" rel="noopener" href="https://www.windy.com/-Webcams-webcams?'+pl.lat.toFixed(3)+','+pl.lon.toFixed(3)+',10">Windy-Webcams ↗</a></div>';
    const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}
   const s=camSrc(cur.u);
-  el.innerHTML=(mine.length>1?'<div class="seg wcs">'+mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join("")+'</div>':'<div class="ss" style="margin:0 0 4px"><b>'+esc(cur.n)+'</b></div>')
-   +'<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box">⛶ Vollbild</button></div>'
+  const st=document.getElementById("wc-strip");if(st){st.innerHTML=mine.length>1?mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'</button>').join(""):'<b class="wcn">'+esc(cur.n)+'</b>';WX.bindBand(document)}
+  el.innerHTML='<div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box">⛶ Vollbild</button></div>'
    +'<div class="ss" style="margin-top:4px">'+(s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft live")+'</div>';
   const op=document.getElementById("wc-open");if(op)op.innerHTML='<a class="chip" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">↗ Webcam öffnen</a>';
-  setTimeout(eqCards,50);WX.bindFs(el);el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
+  setTimeout(eqCards,50);WX.bindFs(el);(document.getElementById("wc-strip")||el).querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
   // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
   clearInterval(window.__camT);const im=el.querySelector("#wc-box img");
   if(im){const base=s.u;window.__camT=setInterval(()=>{if(!document.body.contains(im)){clearInterval(window.__camT);return}if(document.hidden)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=base+(base.includes("?")?"&":"?")+"t="+Date.now()},10000)}}
@@ -303,7 +303,7 @@
    +(tr.ziel?'<h4 class="sh">✈️ Ferien</h4><div class="si"><div class="sd">✈️</div><div class="sm"><div class="st">'+esc(tr.ziel)+'</div><div class="ss">'+(tr.st?esc(fr(tr.st,tr.en)):"Reisedaten noch offen")+'</div></div></div>':"")
    +'<div class="wlk"><a class="chip" href="#anlaesse" data-v="plan">📅 Mein Plan</a><a class="chip" href="#anlaesse" data-v="wish">⭐ Merkliste</a><a class="chip" href="#anlaesse" data-v="all">🔍 Alle Anlässe</a><a class="chip" href="#wandern">🥾 Wanderungen</a><a class="chip" href="#ferien">✈️ Ferien</a></div>')
   +C("karten",'<div class="wxh"><h2 class="pgh">🗺️ Wetterkarten</h2><button type="button" class="chip" id="mp-set">⚙️ Auswahl</button></div><div class="ss" id="mp-cap" style="margin:0 0 6px"></div>'+'<div id="sw-map" data-fill="1" style="margin-top:8px"></div>')
-  +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><span class="seg"><span id="wc-open"></span><button type="button" class="chip" id="wc-find">🔎 Suchen &amp; Vorschläge</button><button type="button" class="chip" id="wc-set">⚙️ Auswahl</button></span></div><div id="sw-wc"></div>')
+  +C("webcams",'<div class="wxh"><h2 class="pgh">📹 Webcam</h2><span id="wc-strip" class="wcstrip" data-band="1"></span><span class="seg"><span id="wc-open"></span><button type="button" class="chip" id="wc-find">🔎 Suchen &amp; Vorschläge</button><button type="button" class="chip" id="wc-set">⚙️ Auswahl</button></span></div><div id="sw-wc"></div>')
   +(tr.ziel?C("fer",'<div id="sw-fer"></div>',"nest"):"")
   +C("teilen",'<h2 class="pgh">🤝 Mit '+esc(pn||"Daniela")+' teilen</h2><p class="ss" style="margin:0 0 8px">Jeder plant auf dem eigenen Gerät. Mit dem Link sieht die andere Person deine Merkliste, deinen Plan und die Wanderungen – und ihr seht hier beide alles.'+(pa?' Zuletzt von '+esc(pn)+' übernommen: '+new Date(pa.ts).toLocaleDateString("de-CH")+'.':'')+'</p>'
    +'<label>Mein Name</label><input id="sw-me" value="'+esc(me)+'" placeholder="z. B. Beat" style="max-width:240px"><div class="wlk"><button class="chip on" id="sw-share" type="button">🔗 Meinen Plan als Link senden</button>'+(pa?'<button class="chip" id="sw-del" type="button">✕ Plan von '+esc(pn)+' entfernen</button>':'')+'</div>')
@@ -361,6 +361,7 @@
  .wxh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.wxh .pgh{margin:0}.wxt .chip{padding:5px 12px}.wcm iframe{width:100%;border:0;display:block}.wcs{margin-bottom:6px}.wxl2{margin-top:4px}
  .mvb{padding:4px 9px!important;min-width:0;font-size:13px}
  .wfs-t{top:8px!important;bottom:auto!important;right:8px}
+ .wcstrip{flex:1 1 140px;min-width:0;display:flex;gap:6px;align-items:center;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;cursor:grab;justify-content:flex-start;padding:2px 0}.wcstrip::-webkit-scrollbar{display:none}.wcstrip>*{flex:0 0 auto;white-space:nowrap}.wcstrip .wcn{font-size:15px;color:var(--ink)}
  .salg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.sall{flex:1 1 340px;min-width:0}.salm{flex:1 1 300px;min-width:0;position:sticky;top:8px;align-self:flex-start}
  .salm iframe{width:100%;height:340px;border:0;border-radius:12px;background:var(--bg);display:block}
  .sev{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)}.sev.on{border-color:var(--aare);box-shadow:0 0 0 2px #0e7c8633}
