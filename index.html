@@ -24,6 +24,13 @@ html[data-skin=ferien] header{background:linear-gradient(135deg,#14b8c4 0,#2bc4b
 html[data-skin=ferien] #mainnav a{color:#0f8fa3}html[data-skin=ferien] #mainnav a.on{background:#f06a3c;color:#fff}
 html[data-skin=ferien] .tab.on{background:#f06a3c;color:#fff}
 html[data-skin=wald]{--ink:#1d3322;--mut:#5f7a65;--bg:#f2f7f1;--card:#fff;--line:#d3e3d1;--aare:#2e8b57;--aare2:#175c37;--lake:#7a9a2e;--sun:#e8a33a}
+html[data-skin=rose]{--ink:#3d1a2a;--mut:#8a5b70;--bg:#fdf1f6;--card:#fff;--line:#f3d4e2;--aare:#d6477f;--aare2:#a32d5c;--lake:#e06aa0;--sun:#f5a623}
+html[data-skin=herbst]{--ink:#3b2413;--mut:#8b6a4e;--bg:#fbf3e8;--card:#fffdf9;--line:#ecd6b8;--aare:#c8601c;--aare2:#8a3b12;--lake:#b8860b;--sun:#e39a2d}
+html[data-skin=berge]{--ink:#1f2d3a;--mut:#5f7386;--bg:#eef3f7;--card:#fff;--line:#d3dee8;--aare:#3f6a92;--aare2:#2f4a63;--lake:#6b9bc4;--sun:#e0a23a}
+html[data-skin=winter]{--ink:#12324a;--mut:#55788f;--bg:#eef8fd;--card:#fff;--line:#cfe6f2;--aare:#2b86b8;--aare2:#1d5f8c;--lake:#5bb8e6;--sun:#f2b24a}
+html[data-skin=minze]{--ink:#123a35;--mut:#5a827c;--bg:#eefaf7;--card:#fff;--line:#c9ebe4;--aare:#14a39a;--aare2:#0f766e;--lake:#38bdf8;--sun:#f5b33d}
+html[data-tone=kohle]{--bg:#141414;--card:#1f1f1f;--line:#333;--aare:#e0a030;--aare2:#1a1a1a;--lake:#f0c060;--ink:#ececec;--mut:#a3a3a3}
+html[data-tone=mitternacht]{--bg:#120e26;--card:#1c1740;--line:#322b66;--aare:#a78bfa;--aare2:#1b1440;--lake:#f472b6;--ink:#ece9ff;--mut:#a9a2d6}
 input,select,textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
 header{transition:background .3s}
 .ev{transition:transform .15s,box-shadow .15s}.ev:hover{transform:translateY(-2px)}
@@ -684,9 +691,24 @@ SRC.own=["Eigener Eintrag","#"];
 buildQuick();
 reset();
 $("artq").addEventListener("input",e=>{artQ=e.target.value;render()});
-(function(){const K="events-wangen-skin",L=[["see","🌊 See"],["abend","🌆 Abend"],["wald","🌲 Wald"],["nacht","🌙 Nacht"],["ferien","🏖️ Ferien"]];let cur=localStorage.getItem(K)||"see";
- const set=v=>{cur=v;if(v==="see")document.documentElement.removeAttribute("data-skin");else document.documentElement.setAttribute("data-skin",v);localStorage.setItem(K,v);const m=document.querySelector('meta[name=theme-color]'),c={see:"#0a5b63",abend:"#4b1f74",wald:"#175c37",nacht:"#0f1a1d",ferien:"#14b8c4"}[v];if(m)m.content=c;$("skin").textContent="🎨 "+L.find(x=>x[0]===v)[1]};
- set(L.some(x=>x[0]===cur)?cur:"see");$("skin").onclick=()=>set(L[(L.findIndex(x=>x[0]===cur)+1)%L.length][0])})();
+(function(){const K="events-wangen-skin";
+ // [Schlüssel, Name, Basis (data-skin), Ton (data-tone), Farbe Kopfzeile, Farbe Akzent]
+ const L=[["see","🌊 See","","","#0a5b63","#2f80c7"],["abend","🌆 Abend","abend","","#4b1f74","#e0568c"],["wald","🌲 Wald","wald","","#175c37","#7a9a2e"],["ferien","🏖️ Ferien","ferien","","#14b8c4","#f06a3c"],
+  ["rose","🌸 Rosé","rose","","#a32d5c","#f28ab2"],["herbst","🍂 Herbst","herbst","","#8a3b12","#e39a2d"],["berge","🏔️ Berge","berge","","#2f4a63","#7fa6c9"],["winter","❄️ Winter","winter","","#1d5f8c","#8fd3f4"],["minze","🍃 Minze","minze","","#0f766e","#5eead4"],
+  ["nacht","🌙 Nacht","nacht","","#0f1a1d","#27a3ae"],["kohle","🖤 Kohle","nacht","kohle","#1a1a1a","#e0a030"],["mitternacht","🔮 Mitternacht","nacht","mitternacht","#1b1440","#a78bfa"]];
+ let cur=localStorage.getItem(K)||"see";
+ const set=v=>{const x=L.find(y=>y[0]===v)||L[0];cur=x[0];const h=document.documentElement;
+  if(x[2])h.setAttribute("data-skin",x[2]);else h.removeAttribute("data-skin");
+  if(x[3])h.setAttribute("data-tone",x[3]);else h.removeAttribute("data-tone");
+  localStorage.setItem(K,cur);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=x[4];$("skin").textContent="🎨 "+x[1]};
+ set(cur);
+ $("skin").onclick=()=>{const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px";
+  ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:420px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 10px">🎨 Design wählen</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+   +L.map(x=>'<button type="button" data-k="'+x[0]+'" style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;border:2px solid '+(x[0]===cur?'var(--aare)':'var(--line)')+';background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;text-align:left"><span style="width:26px;height:26px;border-radius:8px;flex:none;background:linear-gradient(135deg,'+x[4]+' 55%,'+x[5]+' 55%)"></span>'+x[1]+'</button>').join("")
+   +'</div><button type="button" id="skx" class="chip" style="margin-top:12px">Schliessen</button></div>';
+  document.body.appendChild(ov);const close=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector("#skx").onclick=close;
+  ov.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{set(b.dataset.k);close()})}})();
 </script>
 <script src="reisen-data.js"></script>
 <script src="geraet.js"></script>
