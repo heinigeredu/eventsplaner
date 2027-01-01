@@ -194,7 +194,7 @@
   ["Luzern","Altstadt mit Kapellbrücke","1119270291"],
   ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
   ["Zermatt","Gornergrat","1653991636"],
-  ["Peñíscola","Hotel Papa Luna – Playa Norte (Skyline)","sky5406"],
+  ["Peñíscola","Hotel Papa Luna – Playa Norte (live)","sky5406"],
   ["Peñíscola","Peñíscola","1709454773"],
   ["Paris","Eiffelturm (Chaillot)","1706619137"],
   ["Venedig","Canal Grande – San Marco","1576781099"],
@@ -203,7 +203,7 @@
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
  const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773"]);
  const catGone=()=>camD().cgone||[];
- const SKY={"sky5406":["https://www.skylinewebcams.com/de/webcam/espana/comunidad-valenciana/castellon/peniscola.html"]};
+ const SKY={"sky5406":["https://www.servigroup.com/es/hotel-papa-luna-peniscola/webcam-peniscola/"]};
  const catU=i=>SKY[i]?"https://embed.skylinewebcams.com/img/"+i.slice(3)+".jpg":"https://www.windy.com/webcams/"+i;
  const catL=i=>SKY[i]?SKY[i][0]:undefined;
  const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:catU(c[2]),l:catL(c[2]),o:pl.n,cat:c[2],see:SEE.has(c[2])}))};
