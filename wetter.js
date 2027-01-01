@@ -31,10 +31,16 @@
   const u="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&forecast_days="+days+"&timezone=auto";
   const r=await fetch(u);if(!r.ok)throw new Error("wetter");const d=await r.json();FC[k]={t,d};return d}
  const fd=s=>{const d=new Date(s+"T12:00");return DAY[d.getDay()]+" "+d.getDate()+"."};
- function strip(d,from,to,mark){const D=d.daily;let h='<div class="wxs">';
+ function strip(d,from,to,mark){const D=d.daily;let h='<div class="wxs" data-band="1">';
   for(let i=0;i<D.time.length;i++){if(from&&D.time[i]<from)continue;if(to&&D.time[i]>to)continue;const w=WMO(D.weather_code[i]);
-   h+='<div class="wxd'+(mark&&mark.st&&D.time[i]>=mark.st&&D.time[i]<=mark.en?' mk':'')+'" title="'+esc(w[1])+'"><small>'+(i===0?"Heute":fd(D.time[i]))+'</small><span class="wi">'+w[0]+'</span><b>'+Math.round(D.temperature_2m_max[i])+'°</b><small>'+Math.round(D.temperature_2m_min[i])+'°</small><i>💧'+(D.precipitation_probability_max&&D.precipitation_probability_max[i]!=null?D.precipitation_probability_max[i]+"%":Math.round(D.precipitation_sum[i])+"mm")+'</i></div>'}
+   const pp=D.precipitation_probability_max&&D.precipitation_probability_max[i]!=null?D.precipitation_probability_max[i]+"%":"";const mm=D.precipitation_sum?Math.round(D.precipitation_sum[i]*10)/10:0;
+   h+='<div class="wxd'+(i===0?' td':'')+(mark&&mark.st&&D.time[i]>=mark.st&&D.time[i]<=mark.en?' mk':'')+'" title="'+esc(w[1])+'"><small class="wdn">'+(i===0?"Heute":DAY[new Date(D.time[i]+"T12:00").getDay()])+'</small><small>'+D.time[i].slice(8)+"."+D.time[i].slice(5,7)+".</small><span class=\"wi\">"+w[0]+'</span><b>'+Math.round(D.temperature_2m_max[i])+'°</b><small>'+Math.round(D.temperature_2m_min[i])+'°</small><i>💧'+(pp||mm+"mm")+'</i>'+(D.wind_speed_10m_max?'<i class="wwd">💨'+Math.round(D.wind_speed_10m_max[i])+'</i>':'')+'</div>'}
   return h+'</div>'}
+ function bindBand(root){root.querySelectorAll("[data-band]").forEach(el=>{if(el._b)return;el._b=1;let x=0,sl=0,on=false,moved=false;
+  el.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;on=true;moved=false;x=e.clientX;sl=el.scrollLeft;el.classList.add("drag")});
+  window.addEventListener("pointermove",e=>{if(!on)return;const dx=e.clientX-x;if(Math.abs(dx)>3)moved=true;el.scrollLeft=sl-dx});
+  window.addEventListener("pointerup",()=>{on=false;el.classList.remove("drag")});
+  el.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true)})}
  function nowHtml(d){const c=d.current,D=d.daily,w=WMO(c.weather_code);
   return '<div class="wxn"><span class="wbig">'+w[0]+'</span><div><div class="wt">'+Math.round(c.temperature_2m)+'°<small> gefühlt '+Math.round(c.apparent_temperature)+'°</small></div><div>'+esc(w[1])+' · Wind '+Math.round(c.wind_speed_10m)+' km/h</div><div class="wsub">Heute '+Math.round(D.temperature_2m_min[0])+'° – '+Math.round(D.temperature_2m_max[0])+'° · Regen '+(D.precipitation_probability_max[0]!=null?D.precipitation_probability_max[0]+'%':Math.round(D.precipitation_sum[0])+' mm')+' · ☀️ '+D.sunrise[0].slice(11)+' – '+D.sunset[0].slice(11)+'</div></div></div>'}
  // Karte mit Vollbild
@@ -46,10 +52,7 @@
   opt=opt||{};const days=opt.days||7,id="wx"+Math.random().toString(36).slice(2,7);
   el.innerHTML='<div class="wxl">Wetter wird geladen …</div>';
   let d;try{d=await forecast(pl.lat,pl.lon,Math.max(days,7))}catch(e){el.innerHTML='<div class="wxl">Wetter gerade nicht erreichbar.</div>'+links([["meteoblue","https://www.meteoblue.com/de/wetter/woche/"+coord(pl.lat,pl.lon)]]);return}
-  const mbDays=Math.min(14,days);
-  el.innerHTML=(opt.now===false?'':nowHtml(d))+strip(d,opt.from,opt.to,opt.mark)
-   +'<details class="wdet"'+(opt.open?" open":"")+'><summary>📊 Detailprognose meteoblue ('+mbDays+' Tage)</summary><iframe loading="lazy" title="meteoblue" class="wmb" src="'+esc(mbWidget("daily",pl.lat,pl.lon,mbDays))+'"></iframe></details>'
-   +links([["meteoblue Woche",mbPage("woche",pl.lat,pl.lon)],["10 Tage",mbPage("10-tage",pl.lat,pl.lon)],["Heute",mbPage("heute",pl.lat,pl.lon)],["Karten",mbMap(pl.lat,pl.lon)]])}
+  el.innerHTML=(opt.now===false?'':nowHtml(d))+strip(d,opt.from,opt.to,opt.mark)+'<div class="wsub wband-h">↔ Zum nächsten Tag nach links wischen oder ziehen</div>';bindBand(el)}
  // Block «Ferien»: 14 Tage, wenn möglich passend zu den Reisedaten
  async function ferien(el,S){
   if(!el)return;const ziel=(S&&S.ziel||"").trim();if(ziel.length<3){el.innerHTML="";return}
@@ -61,8 +64,9 @@
    +'<h4 style="margin:14px 0 6px">📹 Webcams</h4>'+links(webcams(g.n,g.lat,g.lon))+'</div>';
   block(el.querySelector("#wxfb"),g,{days:14,now:true,open:false,mark:sel});bindFs(el)}
  const css=document.createElement("style");css.textContent=`
- .wxs{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;scroll-snap-type:x proximity}
- .wxd{flex:1 0 64px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;gap:2px;align-items:center;scroll-snap-align:start}
+ .wxs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 10px;scroll-snap-type:x proximity;cursor:grab;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.wxs.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}.wband-h{margin:0 0 4px}
+ .wxd.td{background:linear-gradient(160deg,var(--aare,#0e7c86),#2f80c7);color:#fff;border-color:transparent}.wxd.td small,.wxd.td i{color:#ffffffcc}.wxd .wdn{font-weight:700;color:var(--ink)}.wxd .wwd{color:var(--mut)}
+ .wxd{flex:0 0 76px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;gap:2px;align-items:center;scroll-snap-align:start}
  .wxd.mk{background:#ffb30033;border-color:#f2a93b}.wxd .wi{font-size:26px;line-height:1.1}.wxd b{font-size:16px}.wxd small{color:var(--mut);font-size:12px}.wxd i{font-style:normal;font-size:11px;color:var(--lake)}
  .wxn{display:flex;gap:14px;align-items:center;margin:8px 0}.wxn .wbig{font-size:54px;line-height:1}.wxn .wt{font-size:34px;font-weight:800;line-height:1.05}.wxn .wt small{font-size:13px;font-weight:500;color:var(--mut)}
  .wsub{font-size:13px;color:var(--mut)}.wxl{color:var(--mut);padding:10px 0}
@@ -74,5 +78,5 @@
  .wlk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wlk a.chip{text-decoration:none;font-size:14px;padding:6px 12px}
  html[data-skin=nacht] .wxd{background:#0f1a1d}`;
  document.head.appendChild(css);
- window.WX={HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
+ window.WX={bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
 })();

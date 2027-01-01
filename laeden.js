@@ -101,11 +101,11 @@
  let wl=null;
  async function showCard(id){const c=cards().find(x=>x.id===id);if(!c)return;const s=stores().find(x=>x.id===c.st),bc=barcodeSvg(c,150);
   const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#fff;color:#111;z-index:10000;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px";
-  ov.innerHTML='<div style="width:100%;max-width:560px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:22px">'+esc((s?s.e+" ":"")+c.n)+'</b><button type="button" id="cl" style="font-size:20px;padding:8px 16px;border-radius:12px;border:2px solid #111;background:#fff">✕</button></div>'
+  ov.innerHTML='<div style="width:100%;max-width:560px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:22px">'+esc((s?s.e+" ":"")+c.n)+'</b></div>'
    +(bc?'<div style="margin-top:14px;padding:12px;border:1px solid #ccc;border-radius:14px">'+bc+'<div style="text-align:center;font:600 22px/1.4 monospace;letter-spacing:2px;margin-top:6px;word-break:break-all">'+esc(c.num)+'</div></div>':'')
    +(c.img?'<img src="'+c.img+'" style="width:100%;margin-top:14px;border-radius:14px;border:1px solid #ccc">':'')
-   +'<p style="color:#666;font-size:13px;text-align:center">Bildschirm bleibt an. Für besseres Scannen die Helligkeit erhöhen.</p></div>';
-  document.body.appendChild(ov);const close=()=>{ov.remove();try{wl&&wl.release()}catch(e){}wl=null};ov.querySelector("#cl").onclick=close;
+   +'<p style="color:#666;font-size:13px;text-align:center">Bildschirm bleibt an. Für besseres Scannen die Helligkeit erhöhen.</p><div style="height:110px"></div></div><button type="button" id="cl" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:2;font-size:20px;font-weight:700;padding:16px 34px;border-radius:999px;border:0;background:#111;color:#fff;box-shadow:0 6px 22px #0006">✕ Schliessen</button>';
+  document.body.appendChild(ov);const close=()=>{ov.remove();try{wl&&wl.release()}catch(e){}wl=null};ov.querySelector("#cl").onclick=close;ov.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
  // ---------- Darstellung ----------
  function tile(s,fav){const sub=SUB[s.id];return '<div class="ltile" style="background:linear-gradient(135deg,'+tc(s)+','+dark(tc(s))+')"><div class="lt1">'+icon(s)+'<b>'+esc(s.n)+'</b><button type="button" class="lfav" data-f="'+esc(s.id)+'" title="Favorit">'+(fav?"⭐":"☆")+'</button></div>'
