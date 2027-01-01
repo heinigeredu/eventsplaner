@@ -45,7 +45,15 @@
   return '<div class="wxn"><span class="wbig">'+w[0]+'</span><div><div class="wt">'+Math.round(c.temperature_2m)+'°<small> gefühlt '+Math.round(c.apparent_temperature)+'°</small></div><div>'+esc(w[1])+' · Wind '+Math.round(c.wind_speed_10m)+' km/h</div><div class="wsub">Heute '+Math.round(D.temperature_2m_min[0])+'° – '+Math.round(D.temperature_2m_max[0])+'° · Regen '+(D.precipitation_probability_max[0]!=null?D.precipitation_probability_max[0]+'%':Math.round(D.precipitation_sum[0])+' mm')+' · ☀️ '+D.sunrise[0].slice(11)+' – '+D.sunset[0].slice(11)+'</div></div></div>'}
  // Karte mit Vollbild
  function mapBox(id,url,h){return '<div class="wmap" id="'+id+'"><iframe loading="lazy" title="Wetterkarte" src="'+esc(url)+'" style="height:'+h+'px" allowfullscreen></iframe><button type="button" class="chip wfs" data-fs="'+id+'" title="Vollbild" aria-label="Vollbild">⛶</button></div>'}
- function bindFs(root){root.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.fs);if(!el)return;if(document.fullscreenElement){document.exitFullscreen();return}(el.requestFullscreen||el.webkitRequestFullscreen||function(){window.open(el.querySelector("iframe").src,"_blank")}).call(el)})}
+ function bindFs(root){root.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.fs);if(!el)return;
+  if(el.classList.contains("wfake")){fakeOff(el);return}
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  const rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(rq){try{const p=rq.call(el);if(p&&p.catch)p.catch(()=>fakeOn(el,b))}catch(e){fakeOn(el,b)}}else fakeOn(el,b)})}
+ // Vollbild ohne Fullscreen-API (iPhone): Element über die ganze Seite legen
+ function fakeOn(el,b){const ph=document.createComment("wfs");el._ph=ph;el.parentNode.insertBefore(ph,el);document.body.appendChild(el);el.classList.add("wfake");document.documentElement.classList.add("wfake-on");
+  if(!el.querySelector(".wfx")){const x=document.createElement("button");x.type="button";x.className="chip wfx";x.textContent="✕ Schliessen";x.onclick=e=>{e.stopPropagation();fakeOff(el)};el.appendChild(x)}}
+ function fakeOff(el){el.classList.remove("wfake");document.documentElement.classList.remove("wfake-on");const x=el.querySelector(".wfx");if(x)x.remove();if(el._ph&&el._ph.parentNode){el._ph.parentNode.insertBefore(el,el._ph);el._ph.remove()}}
  function links(a){return '<div class="wlk">'+a.map(x=>'<a class="chip" target="_blank" rel="noopener" href="'+esc(x[1])+'">'+x[0]+'</a>').join("")+'</div>'}
  // Gesamter Wetterblock für einen Ort (Start: Wangen, Ferien: Ferienort)
  async function block(el,pl,opt){
@@ -74,7 +82,8 @@
  .wdet{margin-top:8px}.wdet summary{cursor:pointer;font-weight:600;color:var(--aare2)}
  .wmap{position:relative;border-radius:14px;overflow:hidden;background:#0002}.wmap iframe{width:100%;border:0;display:block}
  .wmap .wfs{position:absolute;right:8px;bottom:8px;background:#fffe;color:#123;box-shadow:0 2px 8px #0004}
- .wmap:fullscreen iframe{height:100vh!important}.wmap:fullscreen .wfs{bottom:20px}
+ .wmap.wfake{position:fixed!important;inset:0;z-index:99999;border-radius:0;background:#000;width:100vw;height:100dvh}.wmap.wfake iframe,.wmap.wfake img{width:100%!important;height:100%!important;object-fit:contain;border-radius:0}.wmap.wfake .wfs{display:none}.wmap .wfx{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;background:#fffe;color:#123;font-weight:700;padding:10px 16px;box-shadow:0 2px 10px #0006}html.wfake-on{overflow:hidden}
+ .wmap:fullscreen iframe{height:100vh!important}.wmap:-webkit-full-screen img,.wmap:fullscreen img{height:100%!important;object-fit:contain}.wmap:fullscreen .wfs{bottom:20px}
  .wlk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wlk a.chip{text-decoration:none;font-size:14px;padding:6px 12px}
  html[data-skin=nacht] .wxd{background:#0f1a1d}`;
  document.head.appendChild(css);
