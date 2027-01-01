@@ -55,6 +55,9 @@
   card.style.gridColumn=(s.pin&&s.x?Math.min(s.x,13-s.w)+" / ":"")+"span "+s.w;
   card.style.gridRow=(s.pin&&s.y?s.y+" / ":"")+"span "+rows;
   const f=card.querySelector("[data-fill]");if(f){const fr=f.querySelector("iframe");if(fr){if(man&&!isMob()){const cr=card.getBoundingClientRect(),mr=f.getBoundingClientRect();fr.style.height=Math.max(200,Math.round(cr.bottom-mr.top-78))+"px"}else fr.style.height=CAMH+"px"}}}
+ const mvb=k=>'<button type="button" class="chip mvb" data-up="'+esc(k)+'" title="nach oben">▲</button><button type="button" class="chip mvb" data-dn="'+esc(k)+'" title="nach unten">▼</button>';
+ const swapBy=(arr,i,d)=>{const j=i+d;if(i<0||j<0||j>=arr.length)return arr;const a=arr.slice();const t=a[i];a[i]=a[j];a[j]=t;return a};
+ function bindMv(ov,get,set){if(window.KREIHE){const rows=[...ov.querySelectorAll("[data-up]")].map(b=>b.closest("div"));KREIHE.bind(rows,el=>el.querySelector("[data-up]").dataset.up,set)}ov.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>set(swapBy(get(),get().indexOf(b.dataset.up),-1)));ov.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>set(swapBy(get(),get().indexOf(b.dataset.dn),1)))}
  function eqCards(){const a=root.querySelector('[data-id="webcams"] .cin'),b=root.querySelector('[data-id="karten"] .cin');if(!a||!b)return;a.style.minHeight=b.style.minHeight="";if(isMob())return;const h=Math.max(a.offsetHeight,b.offsetHeight);a.style.minHeight=b.style.minHeight=h+"px"}
  function applyLayout(){const grid=root.querySelector(".swg");if(!grid)return;const l=lay();
   grid.classList.toggle("swm",isMob());grid.classList.toggle("edit",editOn);
@@ -161,11 +164,13 @@
  function camDialog(pl,done,pre){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
   const draw=()=>{const {d,mine,cur}=camFor(pl);
    ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">📹 Webcams – '+esc(pl.n)+'</h3>'
-    +(mine.length?mine.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(cur&&c.id===cur.id?"▶ ":"")+esc(c.n)+'</b><span style="display:flex;gap:6px"><button type="button" class="chip" data-use="'+esc(c.id)+'">anzeigen</button><button type="button" class="chip" data-del="'+esc(c.id)+'">✕</button></span></div>').join(""):'<p class="ss">Noch keine Webcam gespeichert.</p>')
+    +(mine.length?mine.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(cur&&c.id===cur.id?"▶ ":"")+esc(c.n)+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(c.id)+'<button type="button" class="chip" data-use="'+esc(c.id)+'">anzeigen</button><button type="button" class="chip" data-del="'+esc(c.id)+'">✕</button></span></div>').join(""):'<p class="ss">Noch keine Webcam gespeichert.</p>')
     +'<h4 style="margin:14px 0 6px">＋ Webcam hinzufügen</h4><label class="ss">Name</label><input id="wc-n" placeholder="z. B. Aare Brücke" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'
     +'<label class="ss" style="margin-top:6px;display:block">Webcam einfügen: Link, geteilter Text oder Einbettungs-Code (bei Skyline: Teilen → &lt;/&gt;)</label><textarea id="wc-u" rows="3" placeholder="Hier einfügen …" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit">'+esc(pre||"")+'</textarea><div class="wlk" style="margin-top:4px"><button type="button" class="chip" id="wc-p">📋 Aus Zwischenablage einfügen</button></div>'
     +'<label class="ss" style="margin-top:6px;display:block"><input type="checkbox" id="wc-a"> auch bei allen anderen Orten zeigen</label><div id="wc-m" class="ss" style="min-height:18px;margin-top:4px">Manche Webseiten erlauben kein Einbetten – dann bleibt das Feld leer, «Webcam öffnen ↗» funktioniert trotzdem.</div>'
     +'<div class="wlk"><button type="button" class="chip on" id="wc-ok">Speichern</button><button type="button" class="chip" id="wc-x">Fertig</button><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent("Webcam live "+pl.n)+'">🔎 Webcams suchen ↗</a></div></div>';
+   bindMv(ov,()=>mine.map(c=>c.id),ids=>{const dd=camD(),pos=dd.list.map((c,i)=>mine.some(m=>m.id===c.id)?i:-1).filter(i=>i>=0);ids.forEach((id,k)=>{dd.list[pos[k]]=dd.list.find(c=>c.id===id)});
+    const seen=new Set();dd.list=dd.list.filter(c=>!seen.has(c.id)&&seen.add(c.id));camS(dd);draw()});
    ov.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.use;camS(dd);draw()});
    ov.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const dd=camD();dd.list=dd.list.filter(c=>c.id!==b.dataset.del);Object.keys(dd.sel).forEach(k=>{if(dd.sel[k]===b.dataset.del)delete dd.sel[k]});camS(dd);draw()});
    ov.querySelector("#wc-ok").onclick=()=>{const p=camParse(ov.querySelector("#wc-u").value),n=ov.querySelector("#wc-n").value.trim()||p.n,u=p.u;if(!n||!camSrc(u)){ov.querySelector("#wc-m").textContent="Ich finde darin keinen Link – bitte Link oder Einbettungs-Code einfügen.";return}
@@ -175,9 +180,10 @@
    if(pre&&ta){const p=camParse(pre);const nn=ov.querySelector("#wc-n");if(nn&&!nn.value)nn.value=p.n||""}
    ov.querySelector("#wc-x").onclick=()=>{ov.remove();done()}};
   ov.onclick=e=>{if(e.target===ov){ov.remove();done()}};document.body.appendChild(ov);draw()}
+ const salOrder=b=>{const o=ld("events-wangen-salsa-reihe",[]);return b.slice().sort((x,y)=>{const i=o.indexOf(x),j=o.indexOf(y);return (i<0?999:i)-(j<0?999:j)})};
  function drawSalsa(el){if(!el)return;const S=window.SALSA;
   if(!S){el.innerHTML='<p class="ss">Keine Salsa-Daten geladen.</p>';return}
-  const dl=salDayList(),days=dl.map(x=>x[0]).filter(d=>!salOff.has(d)),act=salCities(),all=Array.from(new Set(S.T.map(t=>t[1]))).sort(),gone=ld("events-wangen-salsa-weg",[]),shown=Array.from(new Set(SAL_DEF.concat(act))).filter(c=>!gone.includes(c));
+  const dl=salDayList(),days=dl.map(x=>x[0]).filter(d=>!salOff.has(d)),act=salCities(),all=Array.from(new Set(S.T.map(t=>t[1]))).sort(),gone=ld("events-wangen-salsa-weg",[]),shown=salOrder(Array.from(new Set(SAL_DEF.concat(act))).filter(c=>!gone.includes(c)));
   const evs=salEvents(days,act),last=S.L.map(s=>s.slice(0,6)).sort().pop(),lastTxt=last?last.slice(4,6)+"."+last.slice(2,4)+".20"+last.slice(0,2):"";
   if(!evs.find(e=>e.s===salSel))salSel=evs[0]?evs[0].s:null;const sel=evs.find(e=>e.s===salSel);
   const wdn=["So","Mo","Di","Mi","Do","Fr","Sa"],fd=d=>{const x=new Date(d+"T12:00");return wdn[x.getDay()]+" "+x.getDate()+"."+(x.getMonth()+1)+"."};
@@ -191,12 +197,13 @@
   el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const d=b.dataset.d;salOff.has(d)?salOff.delete(d):salOff.add(d);drawSalsa(el)});
   el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c,a=salCities();localStorage.setItem(KSC,JSON.stringify(a.includes(c)?a.filter(x=>x!==c):a.concat(c)));drawSalsa(el)});
   el.querySelector("#sal-orte").onclick=()=>{const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
-   const draw=()=>{const g=ld("events-wangen-salsa-weg",[]),sh=Array.from(new Set(SAL_DEF.concat(salCities()))).filter(c=>!g.includes(c)),rest=all.filter(c=>!sh.includes(c));
+   const draw=()=>{const g=ld("events-wangen-salsa-weg",[]),sh=salOrder(Array.from(new Set(SAL_DEF.concat(salCities()))).filter(c=>!g.includes(c))),rest=all.filter(c=>!sh.includes(c));
     ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">💃 Salsa-Orte verwalten</h3>'
-     +(sh.length?sh.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(c)+'</b><button type="button" class="chip" data-x="'+esc(c)+'">✕ entfernen</button></div>').join(""):'<p class="ss">Keine Orte – füge unten einen hinzu.</p>')
+     +(sh.length?sh.map(c=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(c)+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(c)+'<button type="button" class="chip" data-x="'+esc(c)+'">✕</button></span></div>').join(""):'<p class="ss">Keine Orte – füge unten einen hinzu.</p>')
      +'<h4 style="margin:14px 0 6px">＋ Ort hinzufügen</h4><select id="so-n" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">Ort wählen …</option>'+rest.map(c=>'<option>'+esc(c)+'</option>').join("")+'</select>'
      +'<div class="wlk"><button type="button" class="chip on" id="so-add">Hinzufügen</button><button type="button" class="chip" id="so-ok">Fertig</button></div></div>';
     ov.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const c=b.dataset.x;localStorage.setItem("events-wangen-salsa-weg",JSON.stringify(g.concat(c)));localStorage.setItem(KSC,JSON.stringify(salCities().filter(x=>x!==c)));draw()});
+    bindMv(ov,()=>sh,n=>{localStorage.setItem("events-wangen-salsa-reihe",JSON.stringify(n));draw()});
     ov.querySelector("#so-add").onclick=()=>{const v=ov.querySelector("#so-n").value;if(!v)return;localStorage.setItem("events-wangen-salsa-weg",JSON.stringify(g.filter(x=>x!==v)));localStorage.setItem(KSC,JSON.stringify(salCities().concat(v)));draw()};
     ov.querySelector("#so-ok").onclick=()=>{ov.remove();drawSalsa(el)}};
    ov.onclick=e=>{if(e.target===ov){ov.remove();drawSalsa(el)}};document.body.appendChild(ov);draw()};
@@ -244,10 +251,11 @@
   root.querySelector("#sw-addp").onclick=()=>{const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px";
    const draw=()=>{const f=favs();ov.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-shadow:0 10px 40px #0006"><h3 style="margin:0 0 8px">⭐ Orte verwalten</h3>'
     +'<div class="lsub" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>🏠 '+esc(WX.HOME.n)+'</span><span class="ss">Heimatort</span></div>'
-    +f.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(p.n)+'</b><button type="button" class="chip" data-x="'+esc(p.n)+'" title="Entfernen">✕ entfernen</button></div>').join("")
+    +f.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(p.n)+'</b><span style="display:flex;gap:4px;align-items:center">'+mvb(p.n)+'<button type="button" class="chip" data-x="'+esc(p.n)+'" title="Entfernen">✕</button></span></div>').join("")
     +'<h4 style="margin:14px 0 6px">＋ Ort hinzufügen</h4><input id="pl-n" placeholder="z. B. Thun, Biel, Luzern, Peñíscola" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><div id="pl-m" class="ss" style="min-height:18px;margin-top:4px"></div>'
     +'<div class="wlk"><button type="button" class="chip on" id="pl-add">Hinzufügen</button><button type="button" class="chip" id="pl-ok">Fertig</button></div></div>';
     ov.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const n=b.dataset.x;localStorage.setItem(KF,JSON.stringify(favs().filter(x=>x.n!==n)));if(localStorage.getItem(KS)===n)localStorage.removeItem(KS);draw()});
+    bindMv(ov,()=>favs().map(p=>p.n),names=>{const f0=favs();localStorage.setItem(KF,JSON.stringify(names.map(n=>f0.find(p=>p.n===n))));draw()});
     const add=async()=>{const i=ov.querySelector("#pl-n"),n=i.value.trim();if(!n)return;ov.querySelector("#pl-m").textContent="Suche …";const g=await WX.geo(n);if(!g){ov.querySelector("#pl-m").textContent="Ort «"+n+"» nicht gefunden.";return}const nm=g.n.split(",")[0],f2=favs();if(!f2.some(x=>x.n===nm))f2.push({n:nm,lat:g.lat,lon:g.lon});localStorage.setItem(KF,JSON.stringify(f2));localStorage.setItem(KS,nm);draw()};
     ov.querySelector("#pl-add").onclick=add;ov.querySelector("#pl-n").onkeydown=e=>{if(e.key==="Enter")add()};ov.querySelector("#pl-ok").onclick=()=>{ov.remove();render()}};
    ov.onclick=e=>{if(e.target===ov){ov.remove();render()}};document.body.appendChild(ov);draw()};
@@ -281,6 +289,7 @@
  .sf{display:flex;gap:10px;overflow-x:auto;padding:4px 0}.sfc{flex:0 0 84px;text-decoration:none;color:var(--ink);font-size:12px;text-align:center}.sfc img{width:84px;height:126px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}.sfc span{display:grid;place-items:center;width:84px;height:126px;border-radius:10px;background:var(--bg);font-size:30px}
  html[data-skin=nacht] .st a{color:#7cc7ff}
  .wxh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.wxh .pgh{margin:0}.wxt .chip{padding:5px 12px}.wcm iframe{width:100%;border:0;display:block}.wcs{margin-bottom:6px}.wxl2{margin-top:4px}
+ .mvb{padding:4px 9px!important;min-width:0;font-size:13px}
  .salg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.sall{flex:1 1 340px;min-width:0}.salm{flex:1 1 300px;min-width:0;position:sticky;top:8px;align-self:flex-start}
  .salm iframe{width:100%;height:340px;border:0;border-radius:12px;background:var(--bg);display:block}
  .sev{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)}.sev.on{border-color:var(--aare);box-shadow:0 0 0 2px #0e7c8633}
