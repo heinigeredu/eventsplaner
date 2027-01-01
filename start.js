@@ -165,9 +165,11 @@
  const CAM0=[{id:"d-wangen",n:"Wangen an der Aare",u:"https://webcams.meteonews.net/webcams/standard/640x480/11370.jpg",o:"Wangen an der Aare"}];
  const camD=()=>{let d=ld(KW,null);if(!(d&&Array.isArray(d.list)))d={list:[],sel:{}};if(!d.seeded){d.list=CAM0.filter(c=>!d.list.some(x=>x.id===c.id)).concat(d.list);d.seeded=1;try{localStorage.setItem(KW,JSON.stringify(d))}catch(e){}}return d};
  const camS=d=>{try{localStorage.setItem(KW,JSON.stringify(d))}catch(e){}};
- const camSrc=(u,play)=>{if(play===undefined)play=true;u=String(u||"").trim();if(!/^https?:\/\//i.test(u))return null;let m;
+ const CAMFAIL=new Set();
+ const camSrc=(u,play,noimg)=>{if(play===undefined)play=true;u=String(u||"").trim();if(!/^https?:\/\//i.test(u))return null;let m;
   if(/\.(jpe?g|png|gif|webp)(\?|#|$)/i.test(u))return{t:"img",u};
   if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return{t:"if",u:"https://www.youtube.com/embed/"+m[1]+"?autoplay="+(play?1:0)+"&mute=1"};
+  if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/))&&!noimg&&(isMob()||matchMedia("(pointer:coarse)").matches))return{t:"img",u:"https://images-webcams.windy.com/"+m[1].slice(-2)+"/"+m[1]+"/current/original/"+m[1]+".jpg"};
   if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/)))return{t:"if",u:"https://webcams.windy.com/webcams/public/embed/player?webcamId="+m[1]+"&playerType=day&loop=1&autoPlay="+(play?1:0)+"&interactive=1&autoFullScreenOnOverlayPlay=0"};
   return{t:"if",u}};
  // Aus Link, geteiltem Text oder Einbettungs-Code (<iframe>/<img>) die Webcam-Adresse herausholen
@@ -216,13 +218,14 @@
 const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";
   if(!cur){el.innerHTML='<div class="wcempty" style="min-height:'+CAMH+'px"><div class="wce-i">📹</div><b>Noch keine Webcam für '+esc(pl.n)+'</b><p class="ss">Such dir eine passende Webcam aus den Vorschlägen oder füge eine eigene ein. Sie bleibt gespeichert und ist beim nächsten Mal gleich aktiv.</p><div class="wlk" style="justify-content:center"><button type="button" class="chip on" id="wc-s2">🔎 Webcam suchen</button><button type="button" class="chip" id="wc-add">＋ Eigene einfügen</button></div></div>';
    const s2=el.querySelector("#wc-s2");if(s2)s2.onclick=()=>findDialog(pl,()=>drawCam(el,pl,tr));
-   const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}  const play=camPlay(),s=camSrc(cur.u,play);
+   const b=el.querySelector("#wc-add");if(b)b.onclick=()=>camDialog(pl,()=>drawCam(el,pl,tr));return}  const play=camPlay(),s=camSrc(cur.u,play,CAMFAIL.has(cur.id));
   const st=document.getElementById("wc-strip");if(st){st.innerHTML=mine.map(c=>'<button type="button" class="chip'+(c.id===cur.id?" on":"")+'" data-w="'+esc(c.id)+'">'+esc(c.n)+'<span class="lfav cstar" data-star="'+esc(c.id)+'" title="Favorit">'+((d.fav||{})[c.id]?"★":"☆")+'</span></button>').join("");WX.bindBand(document);
    st.querySelectorAll("[data-star]").forEach(x=>x.onclick=e=>{e.stopPropagation();e.preventDefault();const dd=camD();dd.fav=dd.fav||{};const k=x.dataset.star;if(dd.fav[k])delete dd.fav[k];else dd.fav[k]=1;camS(dd);drawCam(el,pl,tr)});
    if(window.KREIHE)KREIHE.bind([...st.querySelectorAll("[data-w]")],b=>b.dataset.w,ids=>{const dd=camD();dd.ord=dd.ord||{};dd.ord[pl.n]=ids;camS(dd);drawCam(el,pl,tr)})}
-  const wxOn=camWx();el.innerHTML='<div class="wcg'+(wxOn?"":" wcg1")+'"><div class="wcl"><div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen; encrypted-media" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box" title="Vollbild" aria-label="Vollbild">⛶</button></div>'
+  const wxOn=camWx();el.innerHTML='<div class="wcg'+(wxOn?"":" wcg1")+'"><div class="wcl"><div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" onerror="this.dispatchEvent(new CustomEvent(\'camerr\',{bubbles:true}))" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen; encrypted-media" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box" title="Vollbild" aria-label="Vollbild">⛶</button></div>'
    +'<div class="ss" style="margin-top:4px">'+(!play?"⏸ angehalten – mit ▶ oben starten":s&&s.t==="img"?"🔴 Bild wird alle 10 Sekunden aktualisiert":"▶ läuft")+'</div></div>'+(wxOn?'<div class="wcw" id="wc-wx"><p class="ss">Wetter wird geladen …</p></div>':'')+'</div>';
   if(wxOn)wcWeather(el.querySelector("#wc-wx"),pl);
+  el.addEventListener("camerr",function f(){el.removeEventListener("camerr",f);if(s&&s.t==="img"&&/windy\.com/.test(cur.u)){CAMFAIL.add(cur.id);drawCam(el,pl,tr)}},{once:true});
   const wbx=el.querySelector("#wc-box");if(wbx)wbx.insertAdjacentHTML("beforeend",'<a class="chip wfs wfo" target="_blank" rel="noopener" title="Webcam öffnen" aria-label="Webcam öffnen" href="'+esc(cur.l||cur.u)+'">↗</a>');
   setTimeout(eqCards,50);WX.bindFs(el);(document.getElementById("wc-strip")||el).querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
   // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
