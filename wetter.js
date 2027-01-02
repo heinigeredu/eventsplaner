@@ -60,7 +60,7 @@
   opt=opt||{};const days=opt.days||7,id="wx"+Math.random().toString(36).slice(2,7);
   el.innerHTML='<div class="wxl">Wetter wird geladen …</div>';
   let d;try{d=await forecast(pl.lat,pl.lon,Math.max(days,7))}catch(e){el.innerHTML='<div class="wxl">Wetter gerade nicht erreichbar.</div>'+links([["meteoblue","https://www.meteoblue.com/de/wetter/woche/"+coord(pl.lat,pl.lon)]]);return}
-  el.innerHTML=(opt.now===false?'':nowHtml(d))+strip(d,opt.from,opt.to,opt.mark)+'<div class="wsub wband-h">↔ Zum nächsten Tag nach links wischen oder ziehen</div>';bindBand(el)}
+  el.innerHTML=(opt.now===false?'':nowHtml(d))+strip(d,opt.from,opt.to,opt.mark)+'<div class="wsub wband-h">↔ Zum nächsten Tag nach links wischen oder ziehen</div>';bindBand(el);if(opt.pollen){const pe=document.createElement('div');el.appendChild(pe);pollen(pe,pl.lat,pl.lon)}}
  // Block «Ferien»: 14 Tage, wenn möglich passend zu den Reisedaten
  async function ferien(el,S){
   if(!el)return;const ziel=(S&&S.ziel||"").trim();if(ziel.length<3){el.innerHTML="";return}
@@ -122,5 +122,23 @@
    bindBand(el);el.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{days=+b.dataset.dd;draw()})};
   draw()}
  (()=>{const st=document.createElement("style");st.textContent=".hkw{margin-top:5px;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}.hkwi{font-size:16px}.hkwl{font-size:11px;opacity:.6}.hkwp{font-size:12px;opacity:.85}.hkwx{margin:10px 0;padding:10px;border:1px solid var(--line,#d6e4e2);border-radius:14px;background:var(--card)}.hkw-h{display:flex;flex-direction:column;margin-bottom:6px}.hkw-t{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:2px}.hkc{width:100%;height:auto;display:block;color:var(--ink)}";document.head.appendChild(st)})();
- window.WX={cardWx,hikeBlock,bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
+ // --- Pollen: Werte am Ort (Open-Meteo/CAMS, Europa) und Schweizer Pollenkarte (MeteoNews) ---
+ const PN=[["alder_pollen","Erle"],["birch_pollen","Birke"],["grass_pollen","Gräser"],["mugwort_pollen","Beifuss"],["ragweed_pollen","Ambrosia"],["olive_pollen","Olive"]];
+ const plv=v=>v<=0?["keine","#2e9b4a"]:v<20?["schwach","#c9a400"]:v<50?["mässig","#e8890c"]:v<200?["stark","#d6391f"]:["sehr stark","#8b1a6b"];
+ async function pollen(el,lat,lon){
+  if(!el)return;el.innerHTML='<div class="wxl">Pollen werden geladen …</div>';
+  let d;try{const r=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+lat+"&longitude="+lon+"&hourly="+PN.map(p=>p[0]).join(",")+"&forecast_days=3&timezone=auto");if(!r.ok)throw 0;d=await r.json()}catch(e){el.innerHTML='';return}
+  const H=d.hourly,days=[...new Set(H.time.map(t=>t.slice(0,10)))].slice(0,3);
+  const mx=(k,day)=>{let m=null;H.time.forEach((t,i)=>{if(t.slice(0,10)===day&&H[k][i]!=null)m=Math.max(m==null?0:m,H[k][i])});return m};
+  const has=PN.some(p=>mx(p[0],days[0])!=null);
+  if(!has){el.innerHTML='<div class="wxl">🌼 Pollen: für diesen Ort gibt es keine Daten (nur Europa).</div>';return}
+  const rows=PN.map(p=>[p[1],days.map(dy=>mx(p[0],dy))]).filter(r=>r[1].some(v=>v!=null&&v>0));
+  const DN=["Heute","Morgen","Übermorgen"];
+  el.innerHTML='<div class="pol"><b>🌼 Pollen in dieser Region</b>'+(rows.length?'<table>'+'<tr><th></th>'+days.map((_,i)=>'<th>'+DN[i]+'</th>').join("")+'</tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td>'+r[1].map(v=>{if(v==null)return'<td>–</td>';const l=plv(v);return'<td><span class="pdot" style="background:'+l[1]+'"></span>'+l[0]+' <small>('+Math.round(v)+')</small></td>'}).join("")+'</tr>').join("")+'</table>':'<div class="ss" style="margin-top:4px"><span class="pdot" style="background:#2e9b4a"></span>Zurzeit keine Pollen in der Luft (Erle, Birke, Gräser, Beifuss, Ambrosia, Olive).</div>')+'<div class="ss" style="margin-top:4px">Pollen pro m³ Luft (Höchstwert des Tages) · Modell CAMS via Open-Meteo</div></div>'}
+ function pollenMap(box){
+  const day=n=>{const x=new Date(Date.now()+n*864e5);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
+  const U=n=>"https://media.meteonews.net/pollen/chMap_829x630_c1/pollen_"+day(n)+"_1200.png";
+  let n=0;const draw=()=>{box.innerHTML='<div class="polmap"><div class="seg">'+["Heute","Morgen","Übermorgen"].map((t,i)=>'<button type="button" class="chip'+(i===n?" on":"")+'" data-pd="'+i+'">'+t+'</button>').join("")+'<a class="chip" target="_blank" rel="noopener" href="https://meteonews.ch/de/Pollen/CCH/Schweiz" style="text-decoration:none">meteonews ↗</a></div><img alt="Pollenkarte Schweiz" src="'+U(n)+'" onerror="this.alt=\'Karte gerade nicht verfügbar\'"><div class="pleg"><span><i style="background:#2e9b4a"></i>keine</span><span><i style="background:#f0d21e"></i>schwach 1–20</span><span><i style="background:#f08c1e"></i>mässig 20–50</span><span><i style="background:#d6391f"></i>stark</span><span><i style="background:#8b1a6b"></i>sehr stark</span></div><div class="ss">Pollen pro m³ · Karte: MeteoNews (alle Pollenarten, nur Schweiz)</div></div>';box.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{n=+b.dataset.pd;draw()})};draw()}
+ (()=>{const st=document.createElement("style");st.textContent=".pol{margin-top:12px;padding:10px 12px;border:1px solid var(--line,#d6e4e2);border-radius:14px;font-size:13px}.pol table{border-collapse:collapse;margin-top:6px;width:100%}.pol td,.pol th{padding:3px 6px 3px 0;text-align:left;font-weight:400}.pol th{font-size:11px;opacity:.65}.pdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.polmap img{width:100%;max-width:560px;height:auto;display:block;margin:8px auto;border-radius:10px}.pleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;justify-content:center}.pleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.polmap .seg{justify-content:center}";document.head.appendChild(st)})();
+ window.WX={pollen,pollenMap,cardWx,hikeBlock,bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
 })();

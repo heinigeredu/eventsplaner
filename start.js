@@ -56,7 +56,7 @@
   ov.querySelector("#po-go").onclick=go;ov.querySelector("#po-q").onkeydown=e=>{if(e.key==="Enter")go()};ov.querySelector("#po-x").onclick=()=>ov.remove();
   ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov)}
  const curPlace=()=>{const n=localStorage.getItem(KS);return favs().find(f=>f.n===n)||WX.HOME};
- const mapsFor=p=>({radar:["🌧️ Regenradar","rain",8,p.lat,p.lon],wind:["💨 Wind","wind",8,p.lat,p.lon],temp:["🌡️ Temperatur","temp",8,p.lat,p.lon],clouds:["☁️ Wolken","clouds",8,p.lat,p.lon],eu:["🇪🇺 Europa (Wind)","wind",4,49,10],eur:["🇪🇺 Europa (Regen)","rain",4,49,10]});
+ const mapsFor=p=>({radar:["🌧️ Regenradar","rain",8,p.lat,p.lon],wind:["💨 Wind","wind",8,p.lat,p.lon],temp:["🌡️ Temperatur","temp",8,p.lat,p.lon],clouds:["☁️ Wolken","clouds",8,p.lat,p.lon],eu:["🇪🇺 Europa (Wind)","wind",4,49,10],eur:["🇪🇺 Europa (Regen)","rain",4,49,10],pollen:["🌼 Pollen (Schweiz)","pollen",0,p.lat,p.lon]});
  // ---------- Anordnung (verschieben, Grösse, fixieren) – nur für diese Person auf diesem Gerät ----------
  const DEFL={wx:{w:12},salsa:{w:12},laeden:{w:6},plaene:{w:6},karten:{w:6},webcams:{w:6},teilen:{w:6},fer:{w:12}};
  let editOn=false,ro=null,wxDays=+localStorage.getItem("events-wangen-wx-tage")===16?16:7;
@@ -368,7 +368,7 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";const on0=
    +'<label>Mein Name</label><input id="sw-me" value="'+esc(me)+'" placeholder="z. B. Beat" style="max-width:240px"><div class="wlk"><button class="chip on" id="sw-share" type="button">🔗 Meinen Plan als Link senden</button>'+(pa?'<button class="chip" id="sw-del" type="button">✕ Plan von '+esc(pn)+' entfernen</button>':'')+'</div>')
   +'</div>';
   // Wetter
-  {const m=root.querySelector("#sw-main");if(m)WX.block(m,pl,{days:wxDays,open:false});root.querySelectorAll("[data-wd]").forEach(b=>b.onclick=()=>{wxDays=+b.dataset.wd;localStorage.setItem("events-wangen-wx-tage",String(wxDays));root.querySelectorAll("[data-wd]").forEach(x=>x.classList.toggle("on",x===b));if(m)WX.block(m,pl,{days:wxDays,open:false}).then(()=>{const g=root.querySelector(".swg");if(g)applyLayout()})})}
+  {const m=root.querySelector("#sw-main");if(m)WX.block(m,pl,{days:wxDays,open:false,pollen:true});root.querySelectorAll("[data-wd]").forEach(b=>b.onclick=()=>{wxDays=+b.dataset.wd;localStorage.setItem("events-wangen-wx-tage",String(wxDays));root.querySelectorAll("[data-wd]").forEach(x=>x.classList.toggle("on",x===b));if(m)WX.block(m,pl,{days:wxDays,open:false,pollen:true}).then(()=>{const g=root.querySelector(".swg");if(g)applyLayout()})})}
   drawSalsa(root.querySelector("#sw-salsa"));
   if(window.LAEDEN)window.LAEDEN.mini(root.querySelector("#sw-laeden"));
   // Favoriten: Temperatur in den Chips
@@ -393,7 +393,7 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";const on0=
   // Karte
   const drawMap=()=>{const vk=mapVis(MAPS);if(!vk.includes(mapKind))mapKind=vk[0]||"radar";const m=MAPS[mapKind];const cp=root.querySelector("#mp-cap");if(cp)cp.textContent=m[0]+" · "+plK.n;
    const ms=root.querySelector("#mp-strip");if(ms){ms.innerHTML=vk.map(k=>'<button type="button" class="chip'+(k===mapKind?" on":"")+'" data-mk="'+k+'">'+esc(MAPS[k][0])+'</button>').join("");ms.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{mapKind=b.dataset.mk;localStorage.setItem("events-wangen-karten-sel",mapKind);drawMap()});WX.bindBand(root)}
-   const box=root.querySelector("#sw-map");if(!box)return;box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);const wm=box.querySelector(".wmap");if(wm)wm.insertAdjacentHTML("beforeend",'<a class="chip wfs wfo" target="_blank" rel="noopener" title="Gross öffnen" aria-label="Gross öffnen" href="'+esc(WX.windyPage(m[3],m[4],m[2]))+'">↗</a>');WX.bindFs(box);setTimeout(eqCards,50);const g=root.querySelector(".swg");if(g)applyLayout()};
+   const box=root.querySelector("#sw-map");if(!box)return;if(m[1]==="pollen"){WX.pollenMap(box);setTimeout(eqCards,50);return}box.innerHTML=WX.mapBox("sw-mapbox",WX.windy(m[3],m[4],m[2],m[1]),CAMH);const wm=box.querySelector(".wmap");if(wm)wm.insertAdjacentHTML("beforeend",'<a class="chip wfs wfo" target="_blank" rel="noopener" title="Gross öffnen" aria-label="Gross öffnen" href="'+esc(WX.windyPage(m[3],m[4],m[2]))+'">↗</a>');WX.bindFs(box);setTimeout(eqCards,50);const g=root.querySelector(".swg");if(g)applyLayout()};
   const mpm=root.querySelector("#mp-menu");if(mpm)mpm.onclick=e=>{e.stopPropagation();document.querySelectorAll(".mpop").forEach(x=>x.remove());const vk=mapVis(MAPS),b=mpm.getBoundingClientRect(),m=document.createElement("div");m.className="mpop";
    m.innerHTML=vk.map(k=>'<button type="button" data-k="'+k+'"'+(k===mapKind?' class="on"':'')+'>'+(k===mapKind?"✓ ":"")+esc(MAPS[k][0])+'</button>').join("")+'<hr><a target="_blank" rel="noopener" href="'+esc(WX.mbMap(plK.lat,plK.lon))+'">meteoblue ↗</a><a target="_blank" rel="noopener" href="'+esc(WX.windyPage(plK.lat,plK.lon,8))+'">Windy ↗</a>';
    m.style.top=(b.bottom+6)+"px";m.style.right=Math.max(8,innerWidth-b.right)+"px";document.body.appendChild(m);
