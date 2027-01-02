@@ -25,10 +25,14 @@
   ["amazon","Amazon","📦","https://www.amazon.de","https://www.amazon.de/deals","Amazon","Online-Shops","#232f3e"],
   ["temu","Temu","🛍️","https://www.temu.com/ch-de","","Temu","Online-Shops","#e8650a"],
   ["wish","Wish","🎁","https://www.wish.com","","Wish","Online-Shops","#1e9fd4"],
+  ["manor","Manor","🏬","https://www.manor.ch","https://www.manor.ch/de/c/aktionen","Manor Card","Lebensmittel & Alltag","#1a1a1a"],
+  ["ricardo","Ricardo","🔨","https://www.ricardo.ch","","Ricardo","Kleinanzeigen","#f4a300"],
+  ["post","Post","📮","https://www.post.ch","","Post-App","Tanken & Post","#ffcc00"],
+  ["shell","Shell","⛽","https://www.shell.ch","","Shell ClubSmart","Tanken & Post","#dd1d21"],
   ["tutti","Tutti","🏷️","https://www.tutti.ch","","Tutti","Kleinanzeigen","#7a2e8e"],
   ["anibis","Anibis","📣","https://www.anibis.ch","","Anibis","Kleinanzeigen","#1d4f9c"]];
  const SUB={coop:[["Coop Supermarkt","https://www.coop.ch","https://www.coop.ch/de/aktionen.html"],["Coop City","https://www.google.com/search?q=Coop+City+Schweiz",""],["Coop Bau+Hobby","https://www.coopbauundhobby.ch",""],["Coop Pronto","https://www.coop-pronto.ch",""],["Interdiscount","https://www.interdiscount.ch",""],["Import Parfumerie","https://www.import-parfumerie.ch",""],["Microspot","https://www.microspot.ch",""],["Coop Vitality","https://www.coopvitality.ch",""],["Betty Bossi","https://www.bettybossi.ch",""],["Coop@home","https://www.coopathome.ch",""]]};
- const CATS=[["Lebensmittel & Alltag","🛒"],["Mode & Sport","👟"],["Elektronik","📺"],["Essen & Restaurants","🍔"],["Online-Shops","📦"],["Kleinanzeigen","🏷️"],["Weitere","🏬"]];
+ const CATS=[["Lebensmittel & Alltag","🛒"],["Mode & Sport","👟"],["Elektronik","📺"],["Essen & Restaurants","🍔"],["Online-Shops","📦"],["Kleinanzeigen","🏷️"],["Tanken & Post","⛽"],["Weitere","🏬"]];
  const st=()=>Object.assign({fav:{},hide:[],custom:[]},ld(K,{}));
  const stores=()=>{const s=st();return DEF.map(d=>({id:d[0],n:d[1],e:d[2],u:d[3],a:d[4],c:d[5],k:d[6],col:d[7]})).concat((s.custom||[]).map(c=>Object.assign({cu:1,k:"Weitere",col:"#0e7c86"},c))).filter(x=>!(s.hide||[]).includes(x.id))};
  const isFav=(s,id)=>s.fav[id]!==false;
