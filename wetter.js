@@ -87,5 +87,40 @@
  .wlk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wlk a.chip{text-decoration:none;font-size:14px;padding:6px 12px}
  html[data-skin=nacht] .wxd{background:#0f1a1d}`;
  document.head.appendChild(css);
- window.WX={bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
+ // --- Wetter für Wanderungen: Kurzinfo auf der Karte (gesammelt abgefragt) und Detailblock mit Tagesverlauf ---
+ const HC={};
+ function cardWx(root){
+  const els=[...root.querySelectorAll(".hkw[data-la]")];if(!els.length)return;
+  const key=e=>(+e.dataset.la).toFixed(1)+","+(+e.dataset.lo).toFixed(1);
+  const show=(e,c)=>{if(!c||!document.body.contains(e)){return}const w=WMO(c.code);e.innerHTML='<span class="hkwi" title="'+esc(w[1])+'">'+w[0]+'</span> <b>'+Math.round(c.max)+'°</b> <small>'+Math.round(c.min)+'°</small>'+(c.p!=null?' <span class="hkwp">💧'+c.p+'%</span>':'')+' <span class="hkwl">heute am Start</span>'};
+  let q=new Set(),tm=null;
+  const flush=async()=>{const ks=[...q];q=new Set();if(!ks.length)return;
+   const need=ks.filter(k=>!HC[k]);
+   for(let i=0;i<need.length;i+=40){const part=need.slice(i,i+40);
+    try{const u="https://api.open-meteo.com/v1/forecast?latitude="+part.map(k=>k.split(",")[0]).join(",")+"&longitude="+part.map(k=>k.split(",")[1]).join(",")+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto";
+     const r=await fetch(u);if(!r.ok)continue;let d=await r.json();if(!Array.isArray(d))d=[d];
+     part.forEach((k,j)=>{const x=d[j]&&d[j].daily;if(x)HC[k]={code:x.weather_code[0],max:x.temperature_2m_max[0],min:x.temperature_2m_min[0],p:x.precipitation_probability_max?x.precipitation_probability_max[0]:null}})}catch(e){}}
+   els.forEach(e=>{if(e._w)return;const c=HC[key(e)];if(c){e._w=1;show(e,c)}})};
+  const add=e=>{q.add(key(e));clearTimeout(tm);tm=setTimeout(flush,250)};
+  if("IntersectionObserver" in window){const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);add(x.target)}}),{rootMargin:"300px"});els.forEach(e=>io.observe(e))}
+  else els.slice(0,40).forEach(add)}
+ async function hikeBlock(el,la,lo){
+  if(!el)return;el.innerHTML='<div class="wxl">Wetter am Startpunkt wird geladen …</div>';
+  let d;try{const u="https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&forecast_days=16&timezone=auto";const r=await fetch(u);if(!r.ok)throw 0;d=await r.json()}catch(e){el.innerHTML='<div class="wxl">Wetter gerade nicht erreichbar.</div>';return}
+  const H=d.hourly,today=d.daily.time[0],idx=[];H.time.forEach((t,i)=>{if(t.slice(0,10)===today)idx.push(i)});
+  const T=idx.map(i=>H.temperature_2m[i]),mn=Math.min(...T),mx=Math.max(...T),rg=Math.max(mx-mn,1);
+  const pts=T.map((t,i)=>[Math.round(i*(288/23)*10)/10,Math.round((58-(t-mn)/rg*46)*10)/10]);
+  const at=h=>{const v=T[h];return v==null?"–":Math.round(v)+"°"};
+  const nowH=new Date().getHours(),cx=pts[Math.min(nowH,pts.length-1)];
+  const svg='<svg viewBox="0 0 288 76" class="hkc" role="img" aria-label="Temperaturverlauf heute"><polyline fill="none" stroke="var(--aare,#0e7c86)" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(p=>p.join(",")).join(" ")+'"/>'+(cx?'<circle cx="'+cx[0]+'" cy="'+cx[1]+'" r="4" fill="#e8743b"/>':'')+[6,12,18].map(h=>'<text x="'+Math.round(h*(288/23))+'" y="74" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">'+h+' Uhr</text>').join("")+'</svg>';
+  let days=7;
+  const draw=()=>{const last=d.daily.time[days-1];
+   el.innerHTML='<div class="hkw-h"><b>🌦️ Wetter am Startpunkt</b> <span class="ss">'+Math.round(d.current.temperature_2m)+'° jetzt · '+esc(WMO(d.current.weather_code)[1])+' · Wind '+Math.round(d.current.wind_speed_10m)+' km/h</span></div>'+
+    '<div class="hkw-t"><span>Morgens <b>'+at(7)+'</b></span><span>Mittags <b>'+at(13)+'</b></span><span>Abends <b>'+at(19)+'</b></span><span>Nachts <b>'+at(2)+'</b></span></div>'+svg+
+    '<div class="ss" style="margin:2px 0 6px">Heute '+Math.round(mn)+'° bis '+Math.round(mx)+'° · ☀️ '+d.daily.sunrise[0].slice(11)+' – '+d.daily.sunset[0].slice(11)+'</div>'+
+    strip(d,null,last)+'<div class="seg" style="margin-top:6px"><button type="button" class="chip'+(days===7?" on":"")+'" data-dd="7">7 Tage</button><button type="button" class="chip'+(days===16?" on":"")+'" data-dd="16">16 Tage</button></div>';
+   bindBand(el);el.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{days=+b.dataset.dd;draw()})};
+  draw()}
+ (()=>{const st=document.createElement("style");st.textContent=".hkw{margin-top:5px;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}.hkwi{font-size:16px}.hkwl{font-size:11px;opacity:.6}.hkwp{font-size:12px;opacity:.85}.hkwx{margin:10px 0;padding:10px;border:1px solid var(--line,#d6e4e2);border-radius:14px;background:var(--card)}.hkw-h{display:flex;flex-direction:column;margin-bottom:6px}.hkw-t{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:2px}.hkc{width:100%;height:auto;display:block;color:var(--ink)}";document.head.appendChild(st)})();
+ window.WX={cardWx,hikeBlock,bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
 })();
