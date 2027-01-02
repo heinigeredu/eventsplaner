@@ -219,6 +219,18 @@
   const sid=d.sel[pl.n];return{d,mine,cur:mine.find(c=>c.id===sid)||mine.find(c=>fav[c.id])||mine.find(c=>c.see)||mine[0]||null}}
  async function wcWeather(box,pl){if(!box)return;try{const d=await WX.forecast(pl.lat,pl.lon,7);if(!document.body.contains(box))return;const c=d.current,D=d.daily,w=WX.WMO(c.weather_code),dn=["So","Mo","Di","Mi","Do","Fr","Sa"];
    box.innerHTML='<div class="wcw-h"><span class="wcw-i">'+w[0]+'</span><div><b class="wcw-t">'+Math.round(c.temperature_2m)+'°</b><div class="ss">'+esc(w[1])+' · '+Math.round(c.wind_speed_10m)+' km/h</div></div></div><div class="ss wcw-p">Wetter in '+esc(pl.n.split(",")[0])+' · 7 Tage</div><div class="wcw-d" data-band="1">'+D.time.slice(0,7).map((t,i)=>{const x=WX.WMO(D.weather_code[i]),p=D.precipitation_probability_max&&D.precipitation_probability_max[i]!=null?D.precipitation_probability_max[i]:null;return '<div class="wcr'+(i===0?" td":"")+'" title="'+esc(x[1])+'"><span class="n">'+(i===0?"Heute":dn[new Date(t+"T12:00").getDay()])+'</span><span class="i">'+x[0]+'</span><span class="t"><b>'+Math.round(D.temperature_2m_max[i])+'°</b> <small>'+Math.round(D.temperature_2m_min[i])+'°</small></span><span class="r">'+(p!=null?"💧"+p+"%":"")+'</span></div>'}).join("")+'</div>';WX.bindBand(box)}catch(e){box.innerHTML='<p class="ss">Wetter gerade nicht erreichbar.</p>'}}
+ function camDash(el,name){
+  const run=()=>{try{if(!window.dashjs||!(window.ManagedMediaSource||window.MediaSource))return;
+   const box=el.querySelector("#wc-box");if(!box||box.querySelector("video"))return;
+   const v=document.createElement("video");v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.disableRemotePlayback=true;v.style.cssText="position:absolute;left:0;top:0;width:100%;height:"+CAMH+"px;object-fit:cover;background:#000;display:none";
+   box.insertBefore(v,box.firstChild);
+   const p=dashjs.MediaPlayer().create();window.__dash=p;p.updateSettings({streaming:{delay:{liveDelay:6},buffer:{fastSwitchEnabled:true}}});
+   let ok=false;const bad=()=>{if(!ok){try{p.reset()}catch(e){}v.remove()}};
+   v.addEventListener("playing",()=>{ok=true;v.style.display="block";const im=box.querySelector("img");if(im)im.style.visibility="hidden";clearInterval(window.__camT);const c=document.getElementById("wc-cap");if(c)c.textContent="🔴 Live-Video · läuft direkt von der Tourismusbehörde"});
+   p.on("error",bad);setTimeout(bad,15000);
+   p.initialize(v,"https://streaming.comunitatvalenciana.com/webcam/"+name+"/manifest.mpd",true)}catch(e){}};
+  if(window.dashjs)return run();
+  if(window.__dashLoading)return;window.__dashLoading=1;const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/modern/umd/dash.all.min.js";sc.onload=()=>{window.__dashLoading=0;run()};sc.onerror=()=>{window.__dashLoading=0};document.head.appendChild(sc)}
  function drawCam(el,pl,tr){if(!el)return;const {mine,cur,d}=camFor(pl);
   const q=u=>"https://www.google.com/search?q="+encodeURIComponent("Webcam live "+u);
 const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";const on0=document.getElementById("wc-ortn");if(on0)on0.textContent="· "+String(pl.n).split(",")[0];
@@ -234,6 +246,8 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";const on0=
   el.addEventListener("camerr",function f(){el.removeEventListener("camerr",f);if(s&&s.t==="img"&&/windy\.com/.test(cur.u)&&!CAMFAIL.has(cur.id)){CAMFAIL.add(cur.id);drawCam(el,pl,tr);return}
    const bx=el.querySelector("#wc-box");if(bx&&!bx.querySelector(".wblk")){bx.insertAdjacentHTML("beforeend",'<div class="wblk"><b>Webcam wird nicht angezeigt</b><span>Vermutlich blockiert ein Werbe- oder Inhaltsblocker das Bild. Schalte ihn für diese Seite aus (Safari: «aA» in der Adressleiste → «Inhaltsblocker ausschalten», oder in der Blocker-App diese Seite als Ausnahme eintragen).</span><a class="chip on" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">Webcam direkt öffnen ↗</a></div>')}},{once:true});
   if(cur.l&&s&&s.t==="img"){const ci=el.querySelector("#wc-box img");if(ci){ci.style.cursor="pointer";ci.onclick=()=>window.open(cur.l,"_blank","noopener")}}
+  try{if(window.__dash){window.__dash.reset();window.__dash=null}}catch(e){}
+  if(play&&cur.cat&&CV[cur.cat]&&s&&s.t==="img")camDash(el,cur.cat.slice(2));
   const wbx=el.querySelector("#wc-box");if(wbx)wbx.insertAdjacentHTML("beforeend",'<a class="chip wfs wfo" target="_blank" rel="noopener" title="Webcam öffnen" aria-label="Webcam öffnen" href="'+esc(cur.l||cur.u)+'">↗</a>');
   setTimeout(eqCards,50);WX.bindFs(el);(document.getElementById("wc-strip")||el).querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const dd=camD();dd.sel[pl.n]=b.dataset.w;camS(dd);drawCam(el,pl,tr)})
   // Bild-Webcams «laufen»: alle 10 Sekunden neues Bild laden, solange sie sichtbar sind
