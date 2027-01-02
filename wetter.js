@@ -140,5 +140,39 @@
   const U=n=>"https://media.meteonews.net/pollen/chMap_829x630_c1/pollen_"+day(n)+"_1200.png";
   let n=0;const draw=()=>{box.innerHTML='<div class="polmap"><div class="seg">'+["Heute","Morgen","Übermorgen"].map((t,i)=>'<button type="button" class="chip'+(i===n?" on":"")+'" data-pd="'+i+'">'+t+'</button>').join("")+'<a class="chip" target="_blank" rel="noopener" href="https://meteonews.ch/de/Pollen/CCH/Schweiz" style="text-decoration:none">meteonews ↗</a></div><img alt="Pollenkarte Schweiz" src="'+U(n)+'" onerror="this.alt=\'Karte gerade nicht verfügbar\'"><div class="pleg"><span><i style="background:#2e9b4a"></i>keine</span><span><i style="background:#f0d21e"></i>schwach 1–20</span><span><i style="background:#f08c1e"></i>mässig 20–50</span><span><i style="background:#d6391f"></i>stark</span><span><i style="background:#8b1a6b"></i>sehr stark</span></div><div class="ss">Pollen pro m³ · Karte: MeteoNews (alle Pollenarten, nur Schweiz)</div></div>';box.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{n=+b.dataset.pd;draw()})};draw()}
  (()=>{const st=document.createElement("style");st.textContent=".pol{margin-top:12px;padding:10px 12px;border:1px solid var(--line,#d6e4e2);border-radius:14px;font-size:13px}.pol table{border-collapse:collapse;margin-top:6px;width:100%}.pol td,.pol th{padding:3px 6px 3px 0;text-align:left;font-weight:400}.pol th{font-size:11px;opacity:.65}.pdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.polmap img{width:100%;max-width:560px;height:auto;display:block;margin:8px auto;border-radius:10px}.pleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;justify-content:center}.pleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.polmap .seg{justify-content:center}";document.head.appendChild(st)})();
- window.WX={pollen,pollenMap,cardWx,hikeBlock,bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
+ // --- Unwetter-Warnung: prüft Sturmböen, Gewitter, Starkregen am Ort und in 20 km Umkreis (nur solange die App offen ist) ---
+ const AK="events-wangen-alarm";
+ const AL=()=>{try{return Object.assign({on:true,notify:false},JSON.parse(localStorage.getItem(AK)||"{}"))}catch(e){return{on:true,notify:false}}};
+ const asv=o=>{try{localStorage.setItem(AK,JSON.stringify(o))}catch(e){}};
+ const RICH=["Norden","Nordosten","Osten","Südosten","Süden","Südwesten","Westen","Nordwesten"];
+ async function alarmScan(lat,lon){
+  const pts=[[lat,lon,"hier"]];for(let i=0;i<8;i++){const a=i*Math.PI/4,d=20/111.2;pts.push([lat+Math.cos(a)*d,lon+Math.sin(a)*d/Math.cos(lat*Math.PI/180),"im "+RICH[i]+" (20 km)"])}
+  const u="https://api.open-meteo.com/v1/forecast?latitude="+pts.map(p=>p[0].toFixed(3)).join(",")+"&longitude="+pts.map(p=>p[1].toFixed(3)).join(",")+"&hourly=wind_gusts_10m,precipitation,weather_code&forecast_days=2&timezone=auto";
+  const r=await fetch(u);if(!r.ok)throw 0;let d=await r.json();if(!Array.isArray(d))d=[d];
+  const now=Date.now(),out={};
+  d.forEach((x,i)=>{const H=x.hourly;for(let k=0;k<H.time.length;k++){const t=Date.parse(H.time[k]);if(t<now-36e5||t>now+24*36e5)continue;
+   const add=(ty,ic,tx,v)=>{const o=out[ty];if(!o||v>o.v)out[ty]={ty,ic,tx,v,t:H.time[k],w:pts[i][2]}};
+   if(H.wind_gusts_10m[k]>=75)add("sturm","💨","Sturmböen bis "+Math.round(H.wind_gusts_10m[k])+" km/h",H.wind_gusts_10m[k]);
+   if(H.weather_code[k]>=95)add("gewitter","⛈️","Gewitter"+(H.weather_code[k]>=96?" mit Hagel":""),H.weather_code[k]);
+   if(H.precipitation[k]>=8)add("regen","🌧️","Starkregen: "+Math.round(H.precipitation[k])+" mm pro Stunde",H.precipitation[k])}});
+  return Object.values(out)}
+ const hhmm=t=>{const d=new Date(t),td=new Date();return (d.toDateString()===td.toDateString()?"heute ":"morgen ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})+" Uhr"};
+ async function alarmMount(el,pl){
+  if(!el)return;const S=AL();
+  const bar='<div class="alb"><label class="als"><input type="checkbox" id="al-on"'+(S.on?" checked":"")+'> 🚨 Unwetter-Warnung (20 km Umkreis)</label>'+(S.on&&"Notification" in window?'<button type="button" class="chip'+(S.notify&&Notification.permission==="granted"?" on":"")+'" id="al-n">🔔 Meldung aufs Handy</button>':'')+'</div>';
+  el.innerHTML=bar+'<div id="al-res"></div>';
+  const on=el.querySelector("#al-on");on.onchange=()=>{const s=AL();s.on=on.checked;asv(s);alarmMount(el,pl)};
+  const nb=el.querySelector("#al-n");if(nb)nb.onclick=async()=>{const s=AL();if(s.notify){s.notify=false;asv(s);alarmMount(el,pl);return}let p=Notification.permission;if(p!=="granted")p=await Notification.requestPermission();s.notify=p==="granted";asv(s);if(p!=="granted")alert("Meldungen sind nicht erlaubt. Auf dem iPhone muss die App zuerst zum Home-Bildschirm hinzugefügt werden (Teilen → «Zum Home-Bildschirm»).");alarmMount(el,pl)};
+  if(!S.on)return;
+  const res=el.querySelector("#al-res");res.innerHTML='<div class="ss">Prüfe Unwetter …</div>';
+  let w;try{w=await alarmScan(pl.lat,pl.lon)}catch(e){res.innerHTML='<div class="ss">Warnprüfung gerade nicht möglich.</div>';return}
+  if(!w.length){res.innerHTML='<div class="alok">✅ Keine Sturm-, Gewitter- oder Starkregenwarnung in den nächsten 24 Stunden im Umkreis von 20 km.</div>';return}
+  res.innerHTML='<div class="alw"><b>⚠️ Unwetter-Warnung</b>'+w.map(x=>'<div>'+x.ic+' <b>'+esc(x.tx)+'</b> · '+esc(x.w)+' · '+hhmm(x.t)+'</div>').join("")+'</div>';
+  if(S.notify&&"Notification" in window&&Notification.permission==="granted"){const seen=JSON.parse(localStorage.getItem(AK+"-seen")||"{}");w.forEach(x=>{const k=x.ty+x.t.slice(0,13);if(seen[k])return;seen[k]=1;const tx=x.ic+" "+x.tx+" · "+x.w+" · "+hhmm(x.t);try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification("Unwetter-Warnung",{body:tx,tag:k})).catch(()=>new Notification("Unwetter-Warnung",{body:tx}));else new Notification("Unwetter-Warnung",{body:tx})}catch(e){try{new Notification("Unwetter-Warnung",{body:tx})}catch(_){}}});localStorage.setItem(AK+"-seen",JSON.stringify(seen))}}
+ let alT=null;
+ function alarm(root,pl){
+  const m=root.querySelector("#sw-main");if(!m)return;let el=root.querySelector("#sw-alarm");if(!el){el=document.createElement("div");el.id="sw-alarm";m.parentNode.insertBefore(el,m)}
+  alarmMount(el,pl);clearInterval(alT);alT=setInterval(()=>{if(document.getElementById("sw-alarm")&&AL().on)alarmMount(document.getElementById("sw-alarm"),pl)},15*60000)}
+ (()=>{const st=document.createElement("style");st.textContent=".alb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.als{font-size:13px;display:flex;gap:6px;align-items:center}.alw{background:#d6391f;color:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}.alw div{margin-top:4px}.alok{background:#e7f5ea;color:#1d6b33;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:13px}";document.head.appendChild(st)})();
+ window.WX={alarm,pollen,pollenMap,cardWx,hikeBlock,bindBand,HOME,esc,WMO,fd,geo,forecast,strip,nowHtml,block,ferien,mapBox,bindFs,links,windy,windyPage,webcams,mbPage,mbMap,mbWidget,coord};
 })();
