@@ -33,6 +33,8 @@
   ["linsenmax","Linsenmax","👁️","https://www.linsenmax.ch","","Linsenmax Konto","Optik & Gesundheit","#0066b3"],
   ["bayard","Bayard","📎","https://www.bayard.ch","","Bayard Kundenkarte","Lebensmittel & Alltag","#c8102e"],
   ["wingo","Wingo","📱","https://www.wingo.ch/de","","Wingo Konto","Telefon & Internet","#00a1e0"],
+  ["sunrise","Sunrise","🌅","https://www.sunrise.ch","","Sunrise Konto","Telefon & Internet","#e2001a"],
+  ["salt","Salt","📶","https://www.salt.ch","","Salt Konto","Telefon & Internet","#e30613"],
   ["tutti","Tutti","🏷️","https://www.tutti.ch","","Tutti","Kleinanzeigen","#7a2e8e"],
   ["anibis","Anibis","📣","https://www.anibis.ch","","Anibis","Kleinanzeigen","#1d4f9c"]];
  const SUB={coop:[["Coop Supermarkt","https://www.coop.ch","https://www.coop.ch/de/aktionen.html"],["Coop City","https://www.google.com/search?q=Coop+City+Schweiz",""],["Coop Bau+Hobby","https://www.coopbauundhobby.ch",""],["Coop Pronto","https://www.coop-pronto.ch",""],["Interdiscount","https://www.interdiscount.ch",""],["Import Parfumerie","https://www.import-parfumerie.ch",""],["Microspot","https://www.microspot.ch",""],["Coop Vitality","https://www.coopvitality.ch",""],["Betty Bossi","https://www.bettybossi.ch",""],["Coop@home","https://www.coopathome.ch",""]]};
