@@ -194,14 +194,14 @@
   ["Luzern","Altstadt mit Kapellbrücke","1119270291"],
   ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
   ["Zermatt","Gornergrat","1653991636"],
-  ["Peñíscola","Hotel Papa Luna – Playa Norte (live)","sky5406"],
-  ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Peñíscola – Castell & Playa Norte (Tourismus)","cvPenyiscola"],["Peñíscola","Xert – Dorf, Blick nach Westen","wg33939"],["Peñíscola","La Sénia – Fenster zum Internet","1603579123"],["Peñíscola","Sant Mateu – Plaça Major (Tourismus)","cvSantMateu"],["Peñíscola","Alcossebre – Hafen (Tourismus)","cvAlcossebre"],
+  ["Peñíscola","Peñíscola – Castell & Playa Norte (Live-Video)","cvPenyiscola"],
+  ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Xert – Dorf, Blick nach Westen","wg33939"],["Peñíscola","La Sénia – Fenster zum Internet","1603579123"],["Peñíscola","Sant Mateu – Plaça Major (Tourismus)","cvSantMateu"],["Peñíscola","Alcossebre – Hafen (Tourismus)","cvAlcossebre"],
   ["Paris","Eiffelturm (Chaillot)","1706619137"],
   ["Venedig","Canal Grande – San Marco","1576781099"],
   ["London","Westminster Bridge","1508415589"],
   ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
- const SEE=new Set(["sky5406","1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","cvPenyiscola","cvSantMateu","cvAlcossebre","wg33939","1603579123"]);
+ const SEE=new Set(["1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","cvPenyiscola","cvSantMateu","cvAlcossebre","wg33939","1603579123"]);
  const catGone=()=>camD().cgone||[];
  const SKY={"sky5406":["https://www.servigroup.com/es/hotel-papa-luna-peniscola/webcam-peniscola/"]};
  const CV={"cvPenyiscola":"es/castello-castellon/peniscola-peniscola/webcams/peniscola-1","cvVinaros":"es/castello-castellon/vinaros/webcams/vinaros-2","cvSantMateu":"es/castello-castellon/sant-mateu/webcams/sant-mateu-1","cvAlcossebre":"es/castello-castellon/alcala-de-xivert-alcossebre/webcams/alcala-de-xivert-alcossebre-1"};
@@ -241,7 +241,7 @@ const st0=document.getElementById("wc-strip");if(st0)st0.innerHTML="";const on0=
    st.querySelectorAll("[data-star]").forEach(x=>x.onclick=e=>{e.stopPropagation();e.preventDefault();const dd=camD();dd.fav=dd.fav||{};const k=x.dataset.star;if(dd.fav[k])delete dd.fav[k];else{dd.fav[k]=1;dd.sel[pl.n]=k}camS(dd);drawCam(el,pl,tr)});
    if(window.KREIHE)KREIHE.bind([...st.querySelectorAll("[data-w]")],b=>b.dataset.w,ids=>{const dd=camD();dd.ord=dd.ord||{};dd.ord[pl.n]=ids;camS(dd);drawCam(el,pl,tr)})}
   const wxOn=camWx();el.innerHTML='<div class="wcg'+(wxOn?"":" wcg1")+'"><div class="wcl"><div class="wmap wcm" id="wc-box">'+(s&&s.t==="img"?'<img alt="Webcam" onerror="this.dispatchEvent(new CustomEvent(\'camerr\',{bubbles:true}))" src="'+esc(s.u)+(s.u.includes("?")?"&":"?")+'t='+Date.now()+'" style="width:100%;height:'+CAMH+'px;object-fit:cover;display:block">':'<iframe title="Webcam" loading="lazy" allow="autoplay; fullscreen; encrypted-media" allowfullscreen src="'+esc(s?s.u:"")+'" style="height:'+CAMH+'px"></iframe>')+'<button type="button" class="chip wfs" data-fs="wc-box" title="Vollbild" aria-label="Vollbild">⛶</button></div>'
-   +'<div class="ss" id="wc-cap" style="margin-top:4px">'+(!play?"⏸ angehalten – mit ▶ oben starten":s&&s.t==="img"?"🔴 Live · Bild wird alle 10 Sekunden erneuert":"▶ läuft")+'</div>'+(cur.l&&s&&s.t==="img"?'<a class="chip on wlive" target="_blank" rel="noopener" href="'+esc(cur.l)+'">▶ Live-Video ansehen ↗</a>':'')+(cur.cat==="sky5406"&&s&&s.t==="img"?'<a class="chip wlive" target="_blank" rel="noopener" href="https://www.skylinewebcams.com/de/webcam/espana/comunidad-valenciana/castellon/peniscola.html">▶ Live auf Skyline ↗</a>':'')+'</div>'+(wxOn?'<div class="wcw" id="wc-wx"><p class="ss">Wetter wird geladen …</p></div>':'')+'</div>';
+   +'<div class="ss" id="wc-cap" style="margin-top:4px">'+(!play?"⏸ angehalten – mit ▶ oben starten":s&&s.t==="img"?"🔴 Live · Bild wird alle 10 Sekunden erneuert":"▶ läuft")+'</div>'+(cur.l&&s&&s.t==="img"?'<a class="chip on wlive" target="_blank" rel="noopener" href="'+esc(cur.l)+'">▶ Live-Video ansehen ↗</a>':'')+'</div>'+(wxOn?'<div class="wcw" id="wc-wx"><p class="ss">Wetter wird geladen …</p></div>':'')+'</div>';
   if(wxOn)wcWeather(el.querySelector("#wc-wx"),pl);
   el.addEventListener("camerr",function f(){el.removeEventListener("camerr",f);if(s&&s.t==="img"&&/windy\.com/.test(cur.u)&&!CAMFAIL.has(cur.id)){CAMFAIL.add(cur.id);drawCam(el,pl,tr);return}
    const bx=el.querySelector("#wc-box");if(bx&&!bx.querySelector(".wblk")){bx.insertAdjacentHTML("beforeend",'<div class="wblk"><b>Webcam wird nicht angezeigt</b><span>Vermutlich blockiert ein Werbe- oder Inhaltsblocker das Bild. Schalte ihn für diese Seite aus (Safari: «aA» in der Adressleiste → «Inhaltsblocker ausschalten», oder in der Blocker-App diese Seite als Ausnahme eintragen).</span><a class="chip on" target="_blank" rel="noopener" href="'+esc(cur.l||cur.u)+'">Webcam direkt öffnen ↗</a></div>')}},{once:true});
