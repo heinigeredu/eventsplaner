@@ -169,6 +169,7 @@
  const camSrc=(u,play,noimg)=>{if(play===undefined)play=true;u=String(u||"").trim();if(!/^https?:\/\//i.test(u))return null;let m;
   if(/\.(jpe?g|png|gif|webp)(\?|#|$)/i.test(u))return{t:"img",u};
   if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return{t:"if",u:"https://www.youtube.com/embed/"+m[1]+"?autoplay="+(play?1:0)+"&mute=1"};
+  if((m=u.match(/ipcamlive\.com\/player\/player\.php\?(?:.*&)?alias=(\w+)/i))){if(!noimg&&(isMob()||matchMedia("(pointer:coarse)").matches))return{t:"img",u:"https://g0.ipcamlive.com/player/snapshot.php?alias="+m[1]};return{t:"if",u:"https://g0.ipcamlive.com/player/player.php?alias="+m[1]+"&autoplay="+(play?1:0)+"&mute=1&disablezoombutton=1&disableframecapture=1&disabletimelapseplayer=1&disabledownloadbutton=1&disableplaybackspeedbutton=1"}}
   if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/))&&!noimg&&(isMob()||matchMedia("(pointer:coarse)").matches))return{t:"img",u:"https://images-webcams.windy.com/"+m[1].slice(-2)+"/"+m[1]+"/current/original/"+m[1]+".jpg"};
   if((m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/)))return{t:"if",u:"https://webcams.windy.com/webcams/public/embed/player?webcamId="+m[1]+"&playerType=day&loop=1&autoPlay="+(play?1:0)+"&interactive=1&autoFullScreenOnOverlayPlay=0"};
   return{t:"if",u}};
@@ -194,25 +195,26 @@
   ["Luzern","Altstadt mit Kapellbrücke","1119270291"],
   ["Zürich","Sechseläutenplatz","1358084658"],["Zürich","Zürichsee – Thalwil","1434950911"],["Zürich","Zürichsee – Panorama","1697036751"],
   ["Zermatt","Gornergrat","1653991636"],
-  ["Peñíscola","Peñíscola – Castell & Playa Norte (Live-Video)","cvPenyiscola"],
+  ["Peñíscola","Peñíscola – Castell & Playa Norte (Live-Video)","cvPenyiscola"],["Peñíscola","Playa Norte – Hotel Mediterráneo (Live-Video)","ip629db8e5cfbd0"],
   ["Peñíscola","Peñíscola","1709454773"],["Peñíscola","Xert – Dorf, Blick nach Westen","wg33939"],["Peñíscola","La Sénia – Fenster zum Internet","1603579123"],["Peñíscola","Sant Mateu – Plaça Major (Tourismus)","cvSantMateu"],["Peñíscola","Alcossebre – Hafen (Tourismus)","cvAlcossebre"],
   ["Paris","Eiffelturm (Chaillot)","1706619137"],
   ["Venedig","Canal Grande – San Marco","1576781099"],
   ["London","Westminster Bridge","1508415589"],
   ["Wien","Rathausplatz","1183133145"],["Wien","Hofburg","1381419010"],["Wien","Ringstrasse","1234952309"]];
  const mt=(k,t)=>{t=String(t).toLowerCase();return [k].concat(ALIAS[k]||[]).some(x=>t.includes(x.toLowerCase()))};
- const SEE=new Set(["1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","cvPenyiscola","cvSantMateu","cvAlcossebre","wg33939","1603579123"]);
+ const SEE=new Set(["1349962206","1423817599","1649936371","1793908716","1437749826","1119270291","1434950911","1697036751","1576781099","1709454773","cvPenyiscola","ip629db8e5cfbd0","cvSantMateu","cvAlcossebre","wg33939","1603579123"]);
  const catGone=()=>camD().cgone||[];
  const SKY={"sky5406":["https://www.servigroup.com/es/hotel-papa-luna-peniscola/webcam-peniscola/"]};
  const CV={"cvPenyiscola":"es/castello-castellon/peniscola-peniscola/webcams/peniscola-1","cvVinaros":"es/castello-castellon/vinaros/webcams/vinaros-2","cvSantMateu":"es/castello-castellon/sant-mateu/webcams/sant-mateu-1","cvAlcossebre":"es/castello-castellon/alcala-de-xivert-alcossebre/webcams/alcala-de-xivert-alcossebre-1"};
+ const IPC={"ip629db8e5cfbd0":"629db8e5cfbd0"};
  const WG={"wg33939":"https://images.webcamgalore.com/33939-current-webcam-Xert.jpg"};
- const catU=i=>WG[i]?WG[i]:CV[i]?"https://streaming.comunitatvalenciana.com/static/"+i.slice(2)+"/webcam_mini.png":SKY[i]?"https://embed.skylinewebcams.com/img/"+i.slice(3)+".jpg":"https://www.windy.com/webcams/"+i;
+ const catU=i=>IPC[i]?"https://g0.ipcamlive.com/player/player.php?alias="+IPC[i]+"&autoplay=1&mute=1":WG[i]?WG[i]:CV[i]?"https://streaming.comunitatvalenciana.com/static/"+i.slice(2)+"/webcam_mini.png":SKY[i]?"https://embed.skylinewebcams.com/img/"+i.slice(3)+".jpg":"https://www.windy.com/webcams/"+i;
  const catL=i=>CV[i]?"https://www.comunitatvalenciana.com/"+CV[i]:SKY[i]?SKY[i][0]:undefined;
  const catFor=pl=>{const g=catGone(),seen=new Set();return CAT.filter(c=>mt(c[0],pl.n)&&!g.includes(c[2])&&!seen.has(c[2])&&seen.add(c[2])).map(c=>({id:"c"+c[2],n:c[1],u:catU(c[2]),l:catL(c[2]),o:pl.n,cat:c[2],see:SEE.has(c[2])}))};
  const WCEU={};
  const wceuFor=pl=>{const k=Object.keys(WCEU).find(x=>mt(x,pl.n));return k?WCEU[k]:[]};
  const wceuHtml=pl=>wceuFor(pl).map(w=>'<a class="wth wlink" target="_blank" rel="noopener" href="https://worldcam.eu/webcams/europe/spain/'+w[1]+'" title="'+esc(w[0]+" · "+w[2]+" km · worldcam.eu")+'" aria-label="'+esc(w[0]+" auf worldcam.eu öffnen")+'"><span class="wtf">🌐</span><span class="wtk">'+w[2]+' km</span></a>').join("");
- const camThumb=c=>{const u=String(c.u||""),m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/);if(m)return"https://images-webcams.windy.com/"+m[1].slice(-2)+"/"+m[1]+"/current/thumbnail/"+m[1]+".jpg";const x=camSrc(u);return x&&x.t==="img"?x.u:""};
+ const camThumb=c=>{const u=String(c.u||""),ip=u.match(/ipcamlive\.com\/player\/player\.php\?(?:.*&)?alias=(\w+)/i);if(ip)return"https://g0.ipcamlive.com/player/snapshot.php?alias="+ip[1];const m=u.match(/windy\.com\/(?:webcams\/|.*?\/webcams\/)(\d{6,})/);if(m)return"https://images-webcams.windy.com/"+m[1].slice(-2)+"/"+m[1]+"/current/thumbnail/"+m[1]+".jpg";const x=camSrc(u);return x&&x.t==="img"?x.u:""};
  function camFor(pl){const d=camD(),own=d.list.filter(c=>!c.o||c.o===pl.n),mine0=own.concat(catFor(pl).filter(c=>!own.some(x=>camSrc(x.u)&&camSrc(x.u).u===camSrc(c.u).u)));
   const fav=d.fav||{},ord=(d.ord||{})[pl.n]||[],oi=c=>{const i=ord.indexOf(c.id);return i<0?999:i};
   const mine=mine0.map((c,i)=>({c,i})).sort((x,y)=>(fav[y.c.id]?1:0)-(fav[x.c.id]?1:0)||oi(x.c)-oi(y.c)||x.i-y.i).map(x=>x.c);
